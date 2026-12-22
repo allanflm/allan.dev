@@ -1,0 +1,303 @@
+---
+import type { Lang } from '../data/site';
+
+interface Props {
+  diagramId:
+    | 'sap-replication'
+    | 'delta-merge-spot'
+    | 'validation-deletes'
+    | 'sap-doc-gen'
+    | 'genie-governance';
+  lang: Lang;
+}
+
+const { diagramId, lang } = Astro.props;
+const pt = lang === 'pt';
+---
+
+{diagramId === 'sap-replication' && (
+  <svg viewBox="0 0 880 340" role="img" aria-label={pt ? 'Diagrama de replicação SAP S/4HANA para Databricks' : 'SAP S/4HANA to Databricks replication architecture diagram'}>
+    <defs>
+      <marker id="arr-ink-1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M0 1L8 5L0 9z" fill="#11201A" />
+      </marker>
+      <marker id="arr-em-1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M0 1L8 5L0 9z" fill="#1C5E44" />
+      </marker>
+      <marker id="arr-cop-1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M0 1L8 5L0 9z" fill="#B4531A" />
+      </marker>
+    </defs>
+
+    <!-- Replaced path (top, muted dashed) -->
+    <rect x="24" y="24" width="160" height="72" rx="3" fill="#F4F3EE" stroke="#11201A" stroke-width="1.5" />
+    <text x="104" y="54" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="14" font-weight="600" fill="#11201A">SAP S/4HANA</text>
+    <text x="104" y="75" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="12" fill="#4D5651">{pt ? 'Tabelas e CDS Views' : 'Tables & CDS Views'}</text>
+
+    <line x1="184" y1="60" x2="254" y2="60" stroke="#9A9E99" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arr-ink-1)" />
+
+    <rect x="260" y="24" width="220" height="72" rx="3" fill="#FFFFFF" stroke="#9A9E99" stroke-width="1.5" stroke-dasharray="5 4" />
+    <text x="370" y="52" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="13" font-weight="600" fill="#4D5651">{pt ? 'Ferramenta de mercado (substituída)' : 'Paid third-party tool (replaced)'}</text>
+    <text x="370" y="74" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="12" fill="#B4531A">{pt ? 'Custo recorrente + pouca flexibilidade' : 'Recurring cost + rigid tuning'}</text>
+
+    <!-- New active path (middle) -->
+    <path d="M104 96 L104 176 L154 176" fill="none" stroke="#1C5E44" stroke-width="2" marker-end="url(#arr-em-1)" />
+
+    <rect x="160" y="138" width="160" height="76" rx="3" fill="#F4F3EE" stroke="#1C5E44" stroke-width="1.8" />
+    <text x="240" y="168" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="14" font-weight="600" fill="#11201A">{pt ? 'Camada Raw' : 'Raw Layer'}</text>
+    <text x="240" y="190" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="12" fill="#4D5651">Delta Lake (CDC)</text>
+
+    <line x1="320" y1="176" x2="366" y2="176" stroke="#1C5E44" stroke-width="2" marker-end="url(#arr-em-1)" />
+
+    <rect x="372" y="132" width="236" height="88" rx="3" fill="#11201A" stroke="#11201A" stroke-width="1.8" />
+    <text x="490" y="160" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="14" font-weight="600" fill="#F4F3EE">{pt ? 'Componente Interno Híbrido' : 'Internal Hybrid Component'}</text>
+    <text x="490" y="182" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="12" fill="#B6C3BC">{pt ? 'Carga full (22M+ linhas) + incremental' : 'Full load (22M+ rows) + incremental'}</text>
+    <text x="490" y="202" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="12" fill="#E69358">{pt ? 'Economia: ~US$ 1.412/ano (2 tabelas)' : 'Savings: ~US$ 1,412/yr (2 tables)'}</text>
+
+    <line x1="608" y1="176" x2="654" y2="176" stroke="#1C5E44" stroke-width="2" marker-end="url(#arr-em-1)" />
+
+    <rect x="660" y="138" width="196" height="76" rx="3" fill="#F4F3EE" stroke="#1C5E44" stroke-width="1.8" />
+    <text x="758" y="168" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="14" font-weight="600" fill="#11201A">{pt ? 'Réplica Delta' : 'Delta Replica'}</text>
+    <text x="758" y="190" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="12" fill="#4D5651">Unity Catalog · MERGE</text>
+
+    <!-- Operational constraint callout (bottom) -->
+    <line x1="490" y1="220" x2="490" y2="254" stroke="#B4531A" stroke-width="1.5" marker-end="url(#arr-cop-1)" />
+    <rect x="160" y="260" width="696" height="58" rx="3" fill="#FFF8F3" stroke="#B4531A" stroke-width="1.5" />
+    <text x="180" y="284" font-family="DM Sans, sans-serif" font-size="13" font-weight="600" fill="#B4531A">{pt ? 'Restrição real observada em produção:' : 'Real production constraint observed:'}</text>
+    <text x="180" y="305" font-family="DM Sans, sans-serif" font-size="12.5" fill="#161A18">{pt ? '30 tabelas em paralelo causaram DriverError por memória no driver -> operação estabilizada em lotes de 15 tabelas.' : '30 parallel tables triggered DriverError from driver memory pressure -> stabilized by running in batches of 15.'}</text>
+  </svg>
+)}
+
+{diagramId === 'delta-merge-spot' && (
+  <svg viewBox="0 0 880 350" role="img" aria-label={pt ? 'Diagrama da investigação de falha de MERGE em Delta em instâncias spot' : 'Delta MERGE failure on spot instances root cause diagram'}>
+    <defs>
+      <marker id="arr-ink-2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M0 1L8 5L0 9z" fill="#11201A" />
+      </marker>
+      <marker id="arr-cop-2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M0 1L8 5L0 9z" fill="#B4531A" />
+      </marker>
+      <marker id="arr-em-2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M0 1L8 5L0 9z" fill="#1C5E44" />
+      </marker>
+    </defs>
+
+    <!-- Failure path -->
+    <text x="24" y="24" font-family="DM Sans, sans-serif" font-size="13" font-weight="600" fill="#B4531A">{pt ? '1. Cenário de falha em produção' : '1. Production failure path'}</text>
+
+    <rect x="24" y="38" width="180" height="86" rx="3" fill="#F4F3EE" stroke="#11201A" stroke-width="1.5" />
+    <text x="114" y="68" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="14" font-weight="600" fill="#11201A">{pt ? 'Tabela SAP larga' : 'Wide SAP table'}</text>
+    <text x="114" y="90" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="12.5" fill="#4D5651">{pt ? '500+ colunas' : '500+ columns'}</text>
+    <text x="114" y="109" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="12" fill="#4D5651">Delta MERGE</text>
+
+    <line x1="204" y1="81" x2="246" y2="81" stroke="#B4531A" stroke-width="1.8" marker-end="url(#arr-cop-2)" />
+
+    <rect x="252" y="38" width="210" height="86" rx="3" fill="#FFF8F3" stroke="#B4531A" stroke-width="1.5" />
+    <text x="357" y="65" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="13.5" font-weight="600" fill="#11201A">{pt ? 'Materialização da fonte' : 'Source materialization'}</text>
+    <text x="357" y="86" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="12" fill="#4D5651">{pt ? 'Blocos RDD em executores' : 'RDD blocks held on'}</text>
+    <text x="357" y="105" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="12" fill="#B4531A">{pt ? 'AWS Spot (voláteis)' : 'AWS Spot executors'}</text>
+
+    <line x1="462" y1="81" x2="504" y2="81" stroke="#B4531A" stroke-width="1.8" marker-end="url(#arr-cop-2)" />
+
+    <rect x="510" y="38" width="346" height="86" rx="3" fill="#FFF8F3" stroke="#B4531A" stroke-width="2" />
+    <text x="683" y="66" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12.5" font-weight="600" fill="#B4531A">CHECKPOINT_RDD_BLOCK_ID_NOT_FOUND</text>
+    <text x="683" y="90" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="12.5" fill="#161A18">{pt ? 'Executor spot é encerrado no meio do MERGE' : 'Spot executor reclaimed mid-MERGE'}</text>
+    <text x="683" y="110" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="12" fill="#4D5651">{pt ? 'Bloco da fonte se perde e o job aborta' : 'Materialized source block lost, job aborts'}</text>
+
+    <!-- Divider -->
+    <line x1="24" y1="158" x2="856" y2="158" stroke="#D4D2C7" stroke-width="1" />
+
+    <!-- Fix path -->
+    <text x="24" y="190" font-family="DM Sans, sans-serif" font-size="13" font-weight="600" fill="#1C5E44">{pt ? '2. Correção aplicada' : '2. Applied fix'}</text>
+
+    <rect x="24" y="206" width="180" height="96" rx="3" fill="#F4F3EE" stroke="#1C5E44" stroke-width="1.8" />
+    <text x="114" y="242" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="14" font-weight="600" fill="#11201A">{pt ? 'Tabela SAP larga' : 'Wide SAP table'}</text>
+    <text x="114" y="264" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="12.5" fill="#4D5651">{pt ? '500+ colunas' : '500+ columns'}</text>
+    <text x="114" y="284" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="12" fill="#1C5E44">{pt ? 'Mesmo cluster' : 'Same cluster'}</text>
+
+    <line x1="204" y1="254" x2="246" y2="254" stroke="#1C5E44" stroke-width="2" marker-end="url(#arr-em-2)" />
+
+    <rect x="252" y="206" width="372" height="96" rx="3" fill="#11201A" stroke="#11201A" stroke-width="1.8" />
+    <text x="438" y="238" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" fill="#E69358">spark.databricks.delta.merge.materializeSource</text>
+    <text x="438" y="260" text-anchor="middle" font-family="ui-monospace, monospace" font-size="13" font-weight="600" fill="#F4F3EE">= none  (or DISK_ONLY storage)</text>
+    <text x="438" y="286" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="12" fill="#B6C3BC">{pt ? 'Evita depender de blocos RDD voláteis em executores spot' : 'Eliminates reliance on volatile RDD blocks on spot nodes'}</text>
+
+    <line x1="624" y1="254" x2="666" y2="254" stroke="#1C5E44" stroke-width="2" marker-end="url(#arr-em-2)" />
+
+    <rect x="672" y="206" width="184" height="96" rx="3" fill="#F4F3EE" stroke="#1C5E44" stroke-width="1.8" />
+    <text x="764" y="244" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="14" font-weight="600" fill="#1C5E44">{pt ? 'MERGE estável' : 'Stable MERGE'}</text>
+    <text x="764" y="266" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="12" fill="#4D5651">{pt ? 'Sem reescrita de SQL' : 'No SQL rewrite needed'}</text>
+    <text x="764" y="286" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="12" fill="#4D5651">{pt ? 'Reversível por config' : 'Config-reversible fix'}</text>
+  </svg>
+)}
+
+{diagramId === 'validation-deletes' && (
+  <svg viewBox="0 0 880 350" role="img" aria-label={pt ? 'Diagrama do framework de validação de 7 pontos e propagação de exclusões' : 'Seven-point validation framework and delete propagation diagram'}>
+    <defs>
+      <marker id="arr-ink-3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M0 1L8 5L0 9z" fill="#11201A" />
+      </marker>
+      <marker id="arr-em-3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M0 1L8 5L0 9z" fill="#1C5E44" />
+      </marker>
+      <marker id="arr-cop-3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M0 1L8 5L0 9z" fill="#B4531A" />
+      </marker>
+    </defs>
+
+    <!-- Left inputs -->
+    <rect x="24" y="28" width="206" height="84" rx="3" fill="#F4F3EE" stroke="#11201A" stroke-width="1.5" />
+    <text x="127" y="58" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="14" font-weight="600" fill="#11201A">{pt ? 'Origem (Raw Delta)' : 'Source (Raw Delta)'}</text>
+    <text x="127" y="80" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="12" fill="#4D5651">{pt ? 'Histórico + opflag = D' : 'History + opflag = D'}</text>
+    <text x="127" y="99" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11.5" fill="#4D5651">delta_cols (aedattm, aerecno)</text>
+
+    <rect x="24" y="150" width="206" height="84" rx="3" fill="#F4F3EE" stroke="#1C5E44" stroke-width="1.8" />
+    <text x="127" y="180" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="14" font-weight="600" fill="#11201A">{pt ? 'Destino (Réplica)' : 'Target (Replica)'}</text>
+    <text x="127" y="202" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="12" fill="#1C5E44">{pt ? 'Ponteiro: MAX(delta_col)' : 'Cutoff: MAX(delta_col)'}</text>
+    <text x="127" y="221" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="11.5" fill="#4D5651">{pt ? 'Evita falsos positivos de janela' : 'Prevents timing false positives'}</text>
+
+    <!-- Arrows to cutoff & ranking -->
+    <line x1="230" y1="70" x2="284" y2="96" stroke="#11201A" stroke-width="1.6" marker-end="url(#arr-ink-3)" />
+    <line x1="230" y1="192" x2="284" y2="142" stroke="#1C5E44" stroke-width="1.8" marker-end="url(#arr-em-3)" />
+
+    <!-- Middle engine -->
+    <rect x="290" y="54" width="286" height="148" rx="3" fill="#11201A" stroke="#11201A" stroke-width="1.8" />
+    <text x="433" y="84" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="14" font-weight="600" fill="#F4F3EE">{pt ? 'Framework de Validação (7 pontos)' : '7-Point Validation Framework'}</text>
+    <text x="310" y="110" font-family="DM Sans, sans-serif" font-size="12" fill="#B6C3BC">1. {pt ? 'Ponteiro MAX(delta_col) corta a Raw' : 'MAX(delta_col) bounds Raw read'}</text>
+    <text x="310" y="131" font-family="DM Sans, sans-serif" font-size="12" fill="#B6C3BC">2. ROW_NUMBER() {pt ? 'por PK (versão vigente)' : 'per PK (latest state)'}</text>
+    <text x="310" y="152" font-family="DM Sans, sans-serif" font-size="12" fill="#B6C3BC">3. {pt ? 'Checa opflag=D, volumetria, versões' : 'Checks opflag=D, counts, versions'}</text>
+    <text x="310" y="173" font-family="DM Sans, sans-serif" font-size="12" fill="#E69358">4. {pt ? 'Veredito em dict Python (sem pd.NA)' : 'Verdict in pure Python dicts (no pd.NA)'}</text>
+
+    <!-- Right output -->
+    <line x1="576" y1="128" x2="624" y2="128" stroke="#1C5E44" stroke-width="2" marker-end="url(#arr-em-3)" />
+
+    <rect x="630" y="54" width="226" height="148" rx="3" fill="#F4F3EE" stroke="#1C5E44" stroke-width="1.8" />
+    <text x="743" y="84" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="14" font-weight="600" fill="#1C5E44">{pt ? '2 bugs reais capturados' : '2 real bugs caught'}</text>
+    <text x="646" y="112" font-family="DM Sans, sans-serif" font-size="12" fill="#161A18">{pt ? '• Batch descartava linhas D' : '• Batch dropped D rows on read'}</text>
+    <text x="646" y="133" font-family="DM Sans, sans-serif" font-size="12" fill="#4D5651">{pt ? '  (100% de falha em 2 tabelas)' : '  (100% failure on 2 tables)'}</text>
+    <text x="646" y="160" font-family="DM Sans, sans-serif" font-size="12" fill="#161A18">{pt ? '• Carga full inseria opflag=D' : '• Full load inserted opflag=D'}</text>
+    <text x="646" y="181" font-family="DM Sans, sans-serif" font-size="12" fill="#4D5651">{pt ? '  Corrigido -> qtd_D = 0' : '  Fixed -> qtd_D = 0'}</text>
+
+    <!-- Bottom guard callout -->
+    <rect x="24" y="264" width="832" height="62" rx="3" fill="#FFF8F3" stroke="#B4531A" stroke-width="1.5" />
+    <text x="42" y="290" font-family="DM Sans, sans-serif" font-size="13" font-weight="600" fill="#B4531A">{pt ? 'Guarda adicionada no MERGE de carga inicial:' : 'Guard added to initial-load MERGE:'}</text>
+    <text x="42" y="313" font-family="ui-monospace, monospace" font-size="12.5" fill="#161A18">WHEN NOT MATCHED AND source.opflag != 'D' THEN INSERT *</text>
+  </svg>
+)}
+
+{diagramId === 'sap-doc-gen' && (
+  <svg viewBox="0 0 880 310" role="img" aria-label={pt ? 'Diagrama do gerador automatizado de documentação para 282 entidades SAP' : 'Automated documentation pipeline for ~282 SAP entities diagram'}>
+    <defs>
+      <marker id="arr-ink-4" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M0 1L8 5L0 9z" fill="#11201A" />
+      </marker>
+      <marker id="arr-em-4" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M0 1L8 5L0 9z" fill="#1C5E44" />
+      </marker>
+    </defs>
+
+    <!-- Step 1 -->
+    <rect x="20" y="54" width="184" height="116" rx="3" fill="#F4F3EE" stroke="#11201A" stroke-width="1.5" />
+    <text x="112" y="84" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="14" font-weight="600" fill="#11201A">{pt ? 'CSV de Metadados' : 'Metadata CSV'}</text>
+    <text x="112" y="108" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="12" fill="#4D5651">{pt ? '~282 entidades SAP' : '~282 SAP entities'}</text>
+    <text x="112" y="128" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="12" fill="#4D5651">{pt ? 'PKs, volume, WKs, task' : 'PKs, size, WKs, task'}</text>
+    <text x="112" y="148" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="11.5" fill="#B4531A">{pt ? 'UTF-8 / Latin-1 auto' : 'UTF-8 / Latin-1 auto'}</text>
+
+    <line x1="204" y1="112" x2="244" y2="112" stroke="#11201A" stroke-width="1.8" marker-end="url(#arr-ink-4)" />
+
+    <!-- Step 2 -->
+    <rect x="250" y="42" width="218" height="140" rx="3" fill="#11201A" stroke="#11201A" stroke-width="1.8" />
+    <text x="359" y="74" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="14" font-weight="600" fill="#F4F3EE">{pt ? 'Notebook Python' : 'Python Notebook'}</text>
+    <text x="359" y="98" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="12" fill="#B6C3BC">{pt ? 'Normaliza nomes (/ -> _)' : 'Normalizes names (/ -> _)'}</text>
+    <text x="359" y="120" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="12" fill="#B6C3BC">{pt ? 'TABELA -> CDC 12h' : 'TABLE -> CDC every 12h'}</text>
+    <text x="359" y="142" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="12" fill="#B6C3BC">{pt ? 'CDS VIEW -> Ponteiro Delta' : 'CDS VIEW -> Delta pointer'}</text>
+    <text x="359" y="164" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="12" fill="#E69358">{pt ? 'Captura erros por linha' : 'Per-row error isolation'}</text>
+
+    <line x1="468" y1="112" x2="508" y2="112" stroke="#1C5E44" stroke-width="2" marker-end="url(#arr-em-4)" />
+
+    <!-- Step 3 -->
+    <rect x="514" y="54" width="166" height="116" rx="3" fill="#F4F3EE" stroke="#1C5E44" stroke-width="1.8" />
+    <text x="597" y="86" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="14" font-weight="600" fill="#11201A">{pt ? '282 HTMLs' : '282 HTML Files'}</text>
+    <text x="597" y="110" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="12" fill="#4D5651">{pt ? '10 seções padrão' : '10 standard sections'}</text>
+    <text x="597" y="130" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="12" fill="#4D5651">{pt ? 'SLA, runbook, tags' : 'SLA, runbook, tags'}</text>
+    <text x="597" y="150" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="12" fill="#4D5651">{pt ? 'Raw + Réplica paths' : 'Raw + Replica paths'}</text>
+
+    <line x1="680" y1="112" x2="716" y2="112" stroke="#1C5E44" stroke-width="2" marker-end="url(#arr-em-4)" />
+
+    <!-- Step 4 -->
+    <rect x="722" y="54" width="138" height="116" rx="3" fill="#F4F3EE" stroke="#1C5E44" stroke-width="1.8" />
+    <text x="791" y="92" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="14" font-weight="600" fill="#1C5E44">.ZIP</text>
+    <text x="791" y="116" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="12" fill="#161A18">{pt ? 'Download direto' : 'Direct download'}</text>
+    <text x="791" y="138" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="12" fill="#4D5651">{pt ? 'Pronto p/ entrega' : 'Ready for handoff'}</text>
+
+    <!-- Bottom section list -->
+    <rect x="20" y="206" width="840" height="86" rx="3" fill="#F4F3EE" stroke="#D4D2C7" stroke-width="1.2" />
+    <text x="38" y="232" font-family="DM Sans, sans-serif" font-size="13" font-weight="600" fill="#11201A">{pt ? '10 seções geradas por entidade:' : '10 sections generated per entity:'}</text>
+    <text x="38" y="255" font-family="DM Sans, sans-serif" font-size="12.5" fill="#4D5651">{pt ? '1. Demanda · 2. Entidade e PKs · 3. Desenho · 4. Ingestão · 5. Implantação' : '1. Request · 2. Entity & PKs · 3. Design · 4. Ingestion · 5. Deploy'}</text>
+    <text x="38" y="276" font-family="DM Sans, sans-serif" font-size="12.5" fill="#4D5651">{pt ? '6. Validação · 7. Evidências · 8. Sustentação e SLA · 9. Lições · 10. Componente e Tags' : '6. Validation · 7. Evidence · 8. Ops & SLA · 9. Notes · 10. Component & Tags'}</text>
+  </svg>
+)}
+
+{diagramId === 'genie-governance' && (
+  <svg viewBox="0 0 880 356" role="img" aria-label={pt ? 'Diagrama de agentes Databricks Genie, avaliação com benchmarks e portal de certificação' : 'Databricks Genie agents, benchmark evaluation, and certification portal diagram'}>
+    <defs>
+      <marker id="arr-ink-5" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M0 1L8 5L0 9z" fill="#11201A" />
+      </marker>
+      <marker id="arr-em-5" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M0 1L8 5L0 9z" fill="#1C5E44" />
+      </marker>
+      <marker id="arr-cop-5" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M0 1L8 5L0 9z" fill="#B4531A" />
+      </marker>
+    </defs>
+
+    <!-- Layer 1: Data Foundation -->
+    <rect x="20" y="34" width="194" height="148" rx="3" fill="#F4F3EE" stroke="#11201A" stroke-width="1.5" />
+    <text x="117" y="64" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="14" font-weight="600" fill="#11201A">Unity Catalog</text>
+    <text x="117" y="90" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="12" fill="#4D5651">{pt ? 'Tabelas analíticas Gold' : 'Gold analytical tables'}</text>
+    <text x="117" y="112" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="12" fill="#4D5651">{pt ? 'De-para explícitos' : 'Explicit lookup tables'}</text>
+    <text x="117" y="134" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="12" fill="#4D5651">{pt ? 'Linhagem por entidade' : 'Entity-level lineage'}</text>
+    <text x="117" y="158" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11.5" fill="#1C5E44">fn_linhagem_entidades</text>
+
+    <line x1="214" y1="108" x2="254" y2="108" stroke="#11201A" stroke-width="1.8" marker-end="url(#arr-ink-5)" />
+
+    <!-- Layer 2: Genie Space -->
+    <rect x="260" y="34" width="214" height="148" rx="3" fill="#11201A" stroke="#11201A" stroke-width="1.8" />
+    <text x="367" y="64" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="14" font-weight="600" fill="#F4F3EE">Databricks Genie</text>
+    <text x="367" y="90" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="12" fill="#B6C3BC">{pt ? 'Regras de negócio explícitas' : 'Explicit domain rules'}</text>
+    <text x="367" y="112" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="12" fill="#B6C3BC">{pt ? 'Mínimo 10 SQLs de exemplo' : 'Min. 10 example SQLs'}</text>
+    <text x="367" y="134" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="12" fill="#B6C3BC">TRY_CAST / TRY_DIVIDE</text>
+    <text x="367" y="158" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="12" fill="#E69358">{pt ? 'Sem query diagnóstica final' : 'No trailing diagnostic SQL'}</text>
+
+    <line x1="474" y1="108" x2="514" y2="108" stroke="#B4531A" stroke-width="1.8" marker-end="url(#arr-cop-5)" />
+
+    <!-- Layer 3: Evaluation Loop -->
+    <rect x="520" y="34" width="164" height="148" rx="3" fill="#FFF8F3" stroke="#B4531A" stroke-width="1.8" />
+    <text x="602" y="64" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="14" font-weight="600" fill="#B4531A">{pt ? 'Benchmarks' : 'Benchmarks'}</text>
+    <text x="602" y="92" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="12.5" font-weight="600" fill="#161A18">{pt ? '15 a 18 testes' : '15 to 18 evals'}</text>
+    <text x="602" y="116" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="12" fill="#4D5651">{pt ? 'Gabaritos SQL' : 'SQL ground truth'}</text>
+    <text x="602" y="138" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="12" fill="#4D5651">{pt ? 'Checa último SQL' : 'Evaluates final SQL'}</text>
+    <text x="602" y="160" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="12" fill="#4D5651">{pt ? 'Checklist 24 itens' : '24-item checklist'}</text>
+
+    <line x1="684" y1="108" x2="720" y2="108" stroke="#1C5E44" stroke-width="2" marker-end="url(#arr-em-5)" />
+
+    <!-- Layer 4: Databricks Apps Portal -->
+    <rect x="726" y="34" width="134" height="148" rx="3" fill="#F4F3EE" stroke="#1C5E44" stroke-width="1.8" />
+    <text x="793" y="66" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="13.5" font-weight="600" fill="#1C5E44">Databricks</text>
+    <text x="793" y="85" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="13.5" font-weight="600" fill="#1C5E44">Apps Portal</text>
+    <text x="793" y="114" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="12" fill="#4D5651">{pt ? 'Homologação' : 'Certification'}</text>
+    <text x="793" y="136" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="12" fill="#4D5651">{pt ? 'Acesso CAN RUN' : 'CAN RUN access'}</text>
+    <text x="793" y="158" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="12" fill="#4D5651">{pt ? 'Auto-stop ocioso' : 'Idle auto-stop'}</text>
+
+    <!-- Feedback loop arrow -->
+    <path d="M602 182 L602 216 L367 216 L367 188" fill="none" stroke="#B4531A" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arr-cop-5)" />
+    <text x="485" y="236" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="12" fill="#B4531A">{pt ? 'Ciclo de correção: falha no benchmark -> regra explícita ou tabela de-para -> reteste' : 'Feedback loop: benchmark failure -> explicit rule or lookup table -> re-eval'}</text>
+
+    <!-- Bottom summary box -->
+    <rect x="20" y="256" width="840" height="82" rx="3" fill="#F4F3EE" stroke="#D4D2C7" stroke-width="1.2" />
+    <text x="38" y="282" font-family="DM Sans, sans-serif" font-size="13" font-weight="600" fill="#11201A">{pt ? 'Princípio de confiabilidade adotado:' : 'Reliability principle applied:'}</text>
+    <text x="38" y="304" font-family="DM Sans, sans-serif" font-size="12.5" fill="#4D5651">{pt ? 'Prompt sozinho não corrige schema ambíguo. Resolvemos alucinações primeiro na tabela' : 'Prompting alone does not fix ambiguous schemas. Hallucinations were fixed at the data'}</text>
+    <text x="38" y="324" font-family="DM Sans, sans-serif" font-size="12.5" fill="#4D5651">{pt ? '(tabelas de-para e linhagem por entidade) e validamos cada regra com benchmarks SQL.' : 'layer first (lookup tables, entity lineage) and gated by SQL benchmark suites.'}</text>
+  </svg>
+)}

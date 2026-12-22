@@ -1,0 +1,103 @@
+---
+import '../styles/global.css';
+import { SITE, UI, type Lang } from '../data/site';
+
+interface Props {
+  lang: Lang;
+  title: string;
+  description: string;
+  canonicalPath: string;
+  altHref: string;
+}
+
+const { lang, title, description, canonicalPath, altHref } = Astro.props;
+const copy = UI[lang];
+const canonicalUrl = new URL(canonicalPath, SITE.url).toString();
+const ogImageUrl = new URL('/og.svg', SITE.url).toString();
+const homePrefix = copy.homeHref;
+---
+<!doctype html>
+<html lang={copy.langAttr}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalUrl} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:locale" content={lang === 'en' ? 'en_US' : 'pt_BR'} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageUrl} />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body id="top">
+    <a class="skip-link" href="#main-content">
+      {lang === 'en' ? 'Skip to main content' : 'Pular para o conteúdo principal'}
+    </a>
+
+    <header class="site-header">
+      <div class="wrap nav-bar">
+        <a class="wordmark" href={copy.homeHref}>{SITE.name}</a>
+        <div class="nav-right">
+          <nav aria-label={lang === 'en' ? 'Primary navigation' : 'Navegação principal'}>
+            <ul class="nav-links">
+              <li><a href={`${homePrefix}#cases`}>{copy.nav.cases}</a></li>
+              <li><a href={`${homePrefix}#approach`}>{copy.nav.approach}</a></li>
+              <li><a href={`${homePrefix}#credentials`}>{copy.nav.credentials}</a></li>
+              <li><a href={`${homePrefix}#contact`}>{copy.nav.contact}</a></li>
+            </ul>
+          </nav>
+          <div class="lang-switch" role="group" aria-label={lang === 'en' ? 'Language selector' : 'Seletor de idioma'}>
+            {lang === 'en' ? (
+              <>
+                <span class="is-active" aria-current="true">EN</span>
+                <a href={altHref} hreflang="pt-BR">PT</a>
+              </>
+            ) : (
+              <>
+                <a href={altHref} hreflang="en">EN</a>
+                <span class="is-active" aria-current="true">PT</span>
+              </>
+            )}
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main id="main-content">
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <span>{copy.footer.note}</span>
+        <a href="#top">{copy.footer.top}</a>
+      </div>
+    </footer>
+
+    <script>
+      const header = document.querySelector('.site-header');
+      if (header) {
+        const update = () => {
+          header.classList.toggle('scrolled', window.scrollY > 12);
+        };
+        update();
+        window.addEventListener('scroll', update, { passive: true });
+      }
+    </script>
+  </body>
+</html>
