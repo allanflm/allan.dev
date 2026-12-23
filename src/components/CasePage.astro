@@ -21,7 +21,7 @@ const caseHref = (slugKey: string, l: Lang = lang) => (l === 'en' ? `/cases/${sl
 ---
 <BaseLayout
   lang={lang}
-  title={`${data.plainTitle}, ${SITE.shortName}`}
+  title={`${data.plainTitle}, ${SITE.name}`}
   description={data.seoDescription}
   canonicalPath={caseHref(data.slugKey)}
   altHref={caseHref(data.altSlug, lang === 'en' ? 'pt' : 'en')}

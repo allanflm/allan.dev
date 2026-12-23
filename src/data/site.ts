@@ -2,8 +2,6 @@ export type Lang = 'en' | 'pt';
 
 export const SITE = {
   name: 'Allan Felipe Malinoski',
-  shortName: 'Allan Malinoski',
-  url: 'https://allan-dev-seven.vercel.app',
   email: 'allanfelipedk@gmail.com',
   linkedin: 'https://www.linkedin.com/in/allanflm',
   github: 'https://github.com/allanflm',
@@ -41,15 +39,15 @@ export const UI = {
     langLabel: 'Language',
     nav: { projects: 'Projects', about: 'About', contact: 'Contact' },
     meta: {
-      title: 'Allan Malinoski, Data Engineer on Databricks',
+      title: 'Allan Felipe Malinoski, Data Engineer working with AI agents',
       description:
-        'Data Engineer at Hvar Consulting. Five real projects explained in plain language: SAP to Databricks, data validation, Spark failures and AI agents.',
+        'Data Engineer at Hvar Consulting. Five real projects explained in plain language: AI agents, data validation, SAP replication and Spark failures.',
     },
     hero: {
-      headline: 'I’m Allan. I move company data into Databricks and check that it arrived right.',
-      body: 'Junior Data Engineer at Hvar Consulting, in Mafra, Brazil. I work inside client teams, mostly with SAP data and, more recently, with AI agents that answer questions about it.',
+      headline: 'Data Engineer working with AI agents',
+      body: 'I’m a junior at Hvar Consulting, in Mafra, Brazil, and I work inside client teams. I build and test agents that answer questions about company data, and I take care of the data behind them.',
       cta: 'See the projects',
-      portraitAlt: 'Portrait of Allan Malinoski',
+      portraitAlt: 'Portrait of Allan Felipe Malinoski',
       sceneAlt:
         'Pixel art: a server sends data to an engine, which feeds a store with bronze, silver and gold layers, which feeds a dashboard.',
     },
@@ -62,7 +60,7 @@ export const UI = {
       heading: 'About me',
       body: [
         'Before suggesting a new tool, I look at what is breaking and what it costs. I change one thing at a time, and I write down what I ruled out and why, so the team can question the decision later.',
-        'My next step is a role as a Forward Deployed Engineer or Solutions Architect, close to the client and to the code.',
+        'My goal is to work as a Forward Deployed Engineer, or in another role building AI agents, close to the client and to the code.',
       ],
       stackLabel: 'What I use most',
       certLabel: 'Certifications',
@@ -110,15 +108,15 @@ export const UI = {
     langLabel: 'Idioma',
     nav: { projects: 'Projetos', about: 'Sobre', contact: 'Contato' },
     meta: {
-      title: 'Allan Malinoski, Data Engineer em Databricks',
+      title: 'Allan Felipe Malinoski, Data Engineer com agentes de IA',
       description:
-        'Data Engineer na Hvar Consulting. Cinco projetos reais explicados em linguagem simples: SAP para Databricks, validação de dados, falhas no Spark e agentes de IA.',
+        'Data Engineer na Hvar Consulting. Cinco projetos reais explicados em linguagem simples: agentes de IA, validação de dados, replicação do SAP e falhas no Spark.',
     },
     hero: {
-      headline: 'Sou o Allan. Levo dados de empresas para o Databricks e confiro se chegaram certos.',
-      body: 'Data Engineer júnior na Hvar Consulting, em Mafra, SC. Trabalho dentro do time do cliente, quase sempre com dados do SAP e, mais recentemente, com agentes de IA que respondem perguntas sobre eles.',
+      headline: 'Data Engineer trabalhando com agentes de IA',
+      body: 'Sou júnior na Hvar Consulting, em Mafra, SC, e trabalho dentro do time do cliente. Construo e testo agentes que respondem perguntas sobre os dados da empresa, e cuido dos dados por trás deles.',
       cta: 'Ver os projetos',
-      portraitAlt: 'Retrato de Allan Malinoski',
+      portraitAlt: 'Retrato de Allan Felipe Malinoski',
       sceneAlt:
         'Pixel art: um servidor envia dados a um motor, que alimenta um armazenamento com camadas bronze, prata e ouro, que alimenta um painel.',
     },
@@ -131,7 +129,7 @@ export const UI = {
       heading: 'Sobre mim',
       body: [
         'Antes de sugerir uma ferramenta nova, olho o que está quebrando e quanto custa. Mudo uma coisa por vez e escrevo o que descartei e por quê, para o time poder questionar a decisão depois.',
-        'Meu próximo passo é atuar como Forward Deployed Engineer ou Solutions Architect, perto do cliente e do código.',
+        'Meu objetivo é atuar como Forward Deployed Engineer, ou em outra função com agentes de IA, perto do cliente e do código.',
       ],
       stackLabel: 'O que mais uso',
       certLabel: 'Certificações',
