@@ -3,24 +3,28 @@ lang: en
 slugKey: delta-merge-spot-failure
 altSlug: falha-merge-delta-spot
 order: 3
-featured: false
-diagramId: delta-merge-spot
 title: "Debugging Delta MERGE failures on a 500+ column table on spot instances"
-shortTitle: "Delta MERGE spot failure (500+ cols)"
 summary: "Investigated intermittent Delta MERGE crashes throwing CHECKPOINT_RDD_BLOCK_ID_NOT_FOUND on a wide SAP financial table (500+ columns) running on AWS spot instances. Traced the failure to materialized source blocks lost during executor preemption and stabilized runs with materializeSource."
 seoDescription: "Production incident postmortem: fixing CHECKPOINT_RDD_BLOCK_ID_NOT_FOUND during Delta MERGE on a 500+ column table using spark.databricks.delta.merge.materializeSource."
-metricHighlight: "500+ columns · Spot MERGE crash fixed (materializeSource)"
 stack: "Databricks, Delta Lake, PySpark, AWS Spot Instances"
 role: "Junior Data Engineer (embedded)"
-scope: "Production incident debugging, Spark/Delta tuning"
-diagramCaption: "Incident mechanism vs. fix: multi-pass Delta MERGE held materialized source blocks on volatile AWS spot executors; disabling in-memory source materialization (or persisting DISK_ONLY) removed the single point of failure."
-sidenotes:
-  - label: "Exact error"
-    value: "CHECKPOINT_RDD_BLOCK_ID_NOT_FOUND during Delta MERGE on a 500+ column SAP table."
-  - label: "Infrastructure factor"
-    value: "Cluster ran on AWS spot workers; spot reclamation also caused ADD_NODES_FAILED delays."
-  - label: "Applied config"
-    value: "spark.databricks.delta.merge.materializeSource = none (or DISK_ONLY storage)."
+scene: "spot"
+sceneAlt: "Two servers and an engine next to an empty base, where a server has been taken away."
+plainTitle: "A load that kept dying halfway through"
+problem: "The load for a financial table with more than 500 columns failed every now and then, with no obvious pattern. Each crash burned cluster hours and delayed the tables behind it."
+did: "I found that AWS was reclaiming spot machines, the cheaper ones, while the load still needed data stored on them. I changed one Spark setting and the load stopped depending on those copies."
+outcome: "Error eliminated with a single setting, keeping the cheaper machines"
+flows:
+  - steps:
+      - {"piece": "tabela", "name": "Source table", "note": "more than 500 columns"}
+      - {"piece": "banco", "name": "Spot machine", "note": "holds a temporary copy and gets reclaimed", "state": "err"}
+      - {"piece": "motor", "name": "MERGE", "note": "looks for the copy, fails and aborts", "state": "err"}
+    label: "Before"
+  - steps:
+      - {"piece": "tabela", "name": "Source table", "note": "the same table"}
+      - {"piece": "motor", "name": "MERGE", "note": "reads the source again directly", "state": "ok"}
+      - {"piece": "tabela", "name": "Updated table", "note": "with no SQL changes", "state": "ok"}
+    label: "After"
 ---
 
 ## Context
@@ -63,7 +67,6 @@ spark.conf.set("spark.databricks.delta.merge.materializeSource", "none")
 
 - Eliminated `CHECKPOINT_RDD_BLOCK_ID_NOT_FOUND` aborts on the 500+ column `MERGE` workload using a single reversible Spark configuration change.
 - Preserved the spot-instance cost profile and kept the shared replication codebase untouched.
-- [PREENCHER: exact before/after failure rate over 30 days once tracked in production monitoring.]
 
 ## What I would do differently
 

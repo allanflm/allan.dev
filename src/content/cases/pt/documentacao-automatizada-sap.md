@@ -3,26 +3,25 @@ lang: pt
 slugKey: documentacao-automatizada-sap
 altSlug: sap-automated-documentation
 order: 5
-featured: false
-diagramId: sap-doc-gen
 title: "Documentação técnica automatizada para cerca de 282 entidades SAP"
-shortTitle: "Documentação de ~282 entidades SAP"
 summary: "Substituí preenchimento manual lento e inconsistente por um notebook Python no Databricks que lê metadados em CSV, aplica regras por tipo de objeto SAP, gera 10 seções HTML padronizadas por entidade e empacota cerca de 282 documentos num único arquivo ZIP."
 seoDescription: "Notebook Python no Databricks que automatiza a documentação técnica HTML em 10 seções para cerca de 282 entidades SAP S/4HANA a partir de metadados em CSV."
-metricHighlight: "~282 entidades SAP · 10 seções padrão · entrega em 1 ZIP"
 stack: "Python, Pandas, Databricks, Delta Lake, HTML/CSS, SAP S/4HANA"
 role: "Data Engineer júnior (alocado em cliente)"
-scope: "Automação de entrega, padronização de passagem para sustentação"
 repoUrl: "https://github.com/allanflm/sap-databricks-doc-gen"
 repoLabel: "github.com/allanflm/sap-databricks-doc-gen"
-diagramCaption: "Gerador orientado a metadados: lê o CSV de catálogo SAP com fallback de encoding, aplica regras distintas para TABELA e CDS VIEW, renderiza 10 seções HTML padronizadas por entidade e gera um ZIP pronto para download."
-sidenotes:
-  - label: "Escala atendida"
-    value: "Cerca de 282 entidades SAP documentadas com a versão interna do notebook."
-  - label: "Roteamento automático"
-    value: "TABELA recebe regra CDC a cada 12h; CDS VIEW recebe ponteiro Delta automaticamente."
-  - label: "Versão pública"
-    value: "Versão sanitizada e reutilizável publicada em github.com/allanflm/sap-databricks-doc-gen."
+scene: "documentacao"
+sceneAlt: "Um motor ligado a dois monitores: um único programa gera vários documentos."
+plainTitle: "Documentando cerca de 282 entidades do SAP sem copiar e colar"
+problem: "Cada tabela ou view do SAP levada ao Databricks precisava de um documento com chaves, caminhos e prazos. Preencher à mão era lento e gerava erro de cópia."
+did: "Escrevi um notebook em Python que lê uma planilha e gera um documento de 10 seções para cada uma. Se uma linha tem problema, ela vai para a lista de erros e o resto continua."
+outcome: "Cerca de 282 documentos gerados em uma única execução"
+flows:
+  - steps:
+      - {"piece": "pc", "name": "Planilha CSV", "note": "cerca de 282 entidades"}
+      - {"piece": "motor", "name": "Notebook Python", "note": "aplica a regra de cada tipo"}
+      - {"piece": "monitor", "name": "Documentos HTML", "note": "10 seções em cada um"}
+      - {"piece": "tabela", "name": "Arquivo ZIP", "note": "pronto para entregar"}
 ---
 
 ## Contexto
@@ -67,7 +66,6 @@ def resolve_delta(objeto: str) -> str:
 - Gerei documentação técnica padronizada em 10 seções para **cerca de 282 entidades SAP** em uma única execução reproduzível.
 - Eliminei erros manuais de caminho e garanti consistência de SLA, runbook e tags em todo o pacote de passagem de bastão.
 - Publiquei a versão sanitizada e reutilizável em [github.com/allanflm/sap-databricks-doc-gen](https://github.com/allanflm/sap-databricks-doc-gen).
-- [PREENCHER: estimativa de horas economizadas frente ao preenchimento manual por tabela.]
 
 ## O que eu faria diferente
 

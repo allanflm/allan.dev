@@ -1,8 +1,8 @@
 ---
 import { render, type CollectionEntry } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import CaseDiagram from './CaseDiagram.astro';
-import { UI, type Lang } from '../data/site';
+import Flow from './Flow.astro';
+import { SITE, UI, type Lang } from '../data/site';
 
 interface Props {
   entry: CollectionEntry<'cases'>;
@@ -11,128 +11,94 @@ interface Props {
 }
 
 const { entry, prev, next } = Astro.props;
-const lang: Lang = entry.data.lang;
+const { data } = entry;
+const lang: Lang = data.lang;
 const copy = UI[lang];
 const { Content, headings } = await render(entry);
-const h2Headings = headings.filter((h) => h.depth === 2);
+const toc = headings.filter((h) => h.depth === 2);
 
-const canonicalPath =
-  lang === 'en' ? `/cases/${entry.data.slugKey}` : `/pt/cases/${entry.data.slugKey}`;
-const altHref =
-  lang === 'en' ? `/pt/cases/${entry.data.altSlug}` : `/cases/${entry.data.altSlug}`;
-const caseHref = (slugKey: string) =>
-  lang === 'en' ? `/cases/${slugKey}` : `/pt/cases/${slugKey}`;
+const caseHref = (slugKey: string, l: Lang = lang) => (l === 'en' ? `/cases/${slugKey}` : `/pt/cases/${slugKey}`);
 ---
 <BaseLayout
   lang={lang}
-  title={`${entry.data.shortTitle}, ${lang === 'en' ? 'Allan Felipe Malinoski' : 'Allan Felipe Malinoski'}`}
-  description={entry.data.seoDescription}
-  canonicalPath={canonicalPath}
-  altHref={altHref}
+  title={`${data.plainTitle}, ${SITE.shortName}`}
+  description={data.seoDescription}
+  canonicalPath={caseHref(data.slugKey)}
+  altHref={caseHref(data.altSlug, lang === 'en' ? 'pt' : 'en')}
 >
-  <header class="case-header">
-    <div class="wrap">
-      <a class="back-link" href={`${copy.homeHref}#cases`}>← {copy.casePage.backToAll}</a>
-      <h1>{entry.data.title}</h1>
-      <p class="case-header-summary">{entry.data.summary}</p>
-
-      <div class="case-spec-grid">
-        <div class="case-spec-item">
-          <span class="case-spec-label">{copy.casePage.resultLabel}</span>
-          <span class="case-spec-value">{entry.data.metricHighlight}</span>
-        </div>
-        <div class="case-spec-item">
-          <span class="case-spec-label">{copy.casePage.roleLabel}</span>
-          <span class="case-spec-value">{entry.data.role}</span>
-        </div>
-        <div class="case-spec-item">
-          <span class="case-spec-label">{copy.casePage.scopeLabel}</span>
-          <span class="case-spec-value">{entry.data.scope}</span>
-        </div>
-        <div class="case-spec-item">
-          <span class="case-spec-label">{copy.casePage.stackLabel}</span>
-          <span class="case-spec-value">{entry.data.stack}</span>
-        </div>
+  <header class="wrap case-head">
+    <a class="back" href={`${copy.homeHref}#cases`}>{copy.casePage.back}</a>
+    <h1>{data.plainTitle}</h1>
+    <dl class="brief">
+      <div>
+        <dt>{copy.casePage.problem}</dt>
+        <dd>{data.problem}</dd>
       </div>
-    </div>
+      <div>
+        <dt>{copy.casePage.did}</dt>
+        <dd>{data.did}</dd>
+      </div>
+      <div class="brief-outcome">
+        <dt>{copy.casePage.outcome}</dt>
+        <dd>{data.outcome}</dd>
+      </div>
+    </dl>
   </header>
 
-  <section class="diagram-band" aria-label={copy.casePage.diagramTitle}>
-    <div class="wrap">
-      <figure class="diagram-figure">
-        <span class="diagram-scroll-hint">{copy.casePage.diagramHint}</span>
-        <div class="diagram-frame">
-          <CaseDiagram diagramId={entry.data.diagramId} lang={lang} />
-        </div>
-        <figcaption class="diagram-caption">{entry.data.diagramCaption}</figcaption>
-      </figure>
+  <section class="wrap">
+    <div class="flow-panel">
+      <h2>{copy.casePage.flowTitle}</h2>
+      <Flow flows={data.flows} lang={lang} />
     </div>
   </section>
 
-  <section class="case-body-band">
-    <div class="wrap case-layout">
-      <aside class="case-rail" aria-label={copy.casePage.notesTitle}>
-        {h2Headings.length > 0 && (
-          <div class="rail-block">
-            <span class="rail-title">{copy.casePage.sectionsTitle}</span>
-            <ul class="rail-toc">
-              {h2Headings.map((h) => (
-                <li>
-                  <a href={`#${h.slug}`}>{h.text}</a>
-                </li>
-              ))}
-            </ul>
-          </div>
+  <section class="wrap case-body">
+    <aside class="case-side">
+      <nav aria-label={copy.casePage.toc}>
+        <h2>{copy.casePage.toc}</h2>
+        <ul>
+          {toc.map((h) => (
+            <li>
+              <a href={`#${h.slug}`}>{h.text}</a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+      <dl>
+        <dt>{copy.casePage.role}</dt>
+        <dd>{data.role}</dd>
+        <dt>{copy.casePage.stack}</dt>
+        <dd>{data.stack}</dd>
+        {data.repoUrl && (
+          <>
+            <dt>{copy.casePage.repo}</dt>
+            <dd>
+              <a href={data.repoUrl} target="_blank" rel="noopener">{data.repoLabel ?? data.repoUrl}</a>
+            </dd>
+          </>
         )}
+      </dl>
+    </aside>
 
-        <div class="rail-block">
-          <span class="rail-title">{copy.casePage.notesTitle}</span>
-          <div class="sidenote-list">
-            {entry.data.sidenotes.map((note) => (
-              <div class="sidenote-item">
-                <span class="sidenote-label">{note.label}</span>
-                <span class="sidenote-value">{note.value}</span>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {entry.data.repoUrl && (
-          <div class="rail-block">
-            <span class="rail-title">{copy.casePage.openRepo}</span>
-            <a class="text-link" href={entry.data.repoUrl} target="_blank" rel="noopener">
-              {entry.data.repoLabel ?? entry.data.repoUrl}
-            </a>
-          </div>
-        )}
-      </aside>
-
-      <article class="prose">
-        <Content />
-      </article>
-    </div>
+    <article class="prose">
+      <h2>{copy.casePage.techTitle}</h2>
+      <p>{data.summary}</p>
+      <Content />
+    </article>
   </section>
 
-  {(prev || next) && (
-    <nav class="case-pager" aria-label={lang === 'en' ? 'Case navigation' : 'Navegação entre cases'}>
-      <div class="wrap case-pager-grid">
-        <div>
-          {prev && (
-            <a class="pager-link" href={caseHref(prev.data.slugKey)}>
-              <span class="pager-dir">← {copy.casePage.prevCase}</span>
-              <span class="pager-title">{prev.data.shortTitle}</span>
-            </a>
-          )}
-        </div>
-        <div class="pager-next">
-          {next && (
-            <a class="pager-link" href={caseHref(next.data.slugKey)}>
-              <span class="pager-dir">{copy.casePage.nextCase} →</span>
-              <span class="pager-title">{next.data.shortTitle}</span>
-            </a>
-          )}
-        </div>
-      </div>
-    </nav>
-  )}
+  <nav class="wrap pager" aria-label={copy.casePage.pagerLabel}>
+    {prev && (
+      <a href={caseHref(prev.data.slugKey)}>
+        <span>{copy.casePage.prev}</span>
+        <strong>{prev.data.plainTitle}</strong>
+      </a>
+    )}
+    {next && (
+      <a class="pager-next" href={caseHref(next.data.slugKey)}>
+        <span>{copy.casePage.next}</span>
+        <strong>{next.data.plainTitle}</strong>
+      </a>
+    )}
+  </nav>
 </BaseLayout>

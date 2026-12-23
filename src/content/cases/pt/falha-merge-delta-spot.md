@@ -3,24 +3,28 @@ lang: pt
 slugKey: falha-merge-delta-spot
 altSlug: delta-merge-spot-failure
 order: 3
-featured: false
-diagramId: delta-merge-spot
 title: "Investigação de falhas de MERGE em Delta numa tabela de 500+ colunas em instâncias spot"
-shortTitle: "Falha de MERGE em Delta (spot, 500+ cols)"
 summary: "Investiguei falhas intermitentes de MERGE com CHECKPOINT_RDD_BLOCK_ID_NOT_FOUND numa tabela financeira SAP de mais de 500 colunas rodando em instâncias AWS spot. Isolei a perda de blocos materializados quando executores spot eram encerrados e estabilizei o fluxo com materializeSource."
 seoDescription: "Postmortem real em produção no Databricks: correção de CHECKPOINT_RDD_BLOCK_ID_NOT_FOUND em MERGE Delta de 500+ colunas usando materializeSource."
-metricHighlight: "500+ colunas · Falha spot no MERGE corrigida (materializeSource)"
 stack: "Databricks, Delta Lake, PySpark, AWS Spot Instances"
 role: "Data Engineer júnior (alocado em cliente)"
-scope: "Depuração de incidente em produção, ajuste Spark/Delta"
-diagramCaption: "Mecanismo da falha × correção: o MERGE em múltiplas passadas mantinha blocos materializados da fonte em executores AWS spot voláteis; desabilitar a materialização em memória (ou usar DISK_ONLY) eliminou o ponto de falha."
-sidenotes:
-  - label: "Erro exato"
-    value: "CHECKPOINT_RDD_BLOCK_ID_NOT_FOUND durante MERGE Delta em tabela SAP financeira de 500+ colunas."
-  - label: "Fator de infra"
-    value: "Cluster rodava em workers AWS spot; retiradas em massa também geraram atrasos ADD_NODES_FAILED."
-  - label: "Correção aplicada"
-    value: "spark.databricks.delta.merge.materializeSource = none (ou armazenamento DISK_ONLY)."
+scene: "spot"
+sceneAlt: "Dois servidores e um motor ao lado de uma base vazia, onde havia um servidor que foi retirado."
+plainTitle: "Uma carga que caía no meio do caminho"
+problem: "A carga de uma tabela financeira com mais de 500 colunas falhava de vez em quando, sem padrão aparente. Cada queda queimava horas de cluster e atrasava as tabelas seguintes."
+did: "Descobri que a AWS retirava máquinas spot, que são mais baratas, enquanto a carga ainda precisava dos dados guardados nelas. Mudei uma configuração do Spark e a carga parou de depender dessas cópias."
+outcome: "Erro eliminado com uma única configuração, mantendo as máquinas mais baratas"
+flows:
+  - steps:
+      - {"piece": "tabela", "name": "Tabela de origem", "note": "mais de 500 colunas"}
+      - {"piece": "banco", "name": "Máquina spot", "note": "guarda uma cópia temporária e é retirada", "state": "err"}
+      - {"piece": "motor", "name": "MERGE", "note": "procura a cópia, não acha e aborta", "state": "err"}
+    label: "Antes"
+  - steps:
+      - {"piece": "tabela", "name": "Tabela de origem", "note": "a mesma tabela"}
+      - {"piece": "motor", "name": "MERGE", "note": "relê direto da origem", "state": "ok"}
+      - {"piece": "tabela", "name": "Tabela atualizada", "note": "sem mudar o SQL", "state": "ok"}
+    label: "Depois"
 ---
 
 ## Contexto
@@ -63,7 +67,6 @@ spark.conf.set("spark.databricks.delta.merge.materializeSource", "none")
 
 - Eliminei os aborts por `CHECKPOINT_RDD_BLOCK_ID_NOT_FOUND` no `MERGE` da tabela de 500+ colunas com uma única configuração Spark reversível.
 - Mantive o perfil de custo com instâncias spot e o código compartilhado de replicação intacto.
-- [PREENCHER: taxa exata de falhas antes e depois em uma janela de 30 dias em produção.]
 
 ## O que eu faria diferente
 

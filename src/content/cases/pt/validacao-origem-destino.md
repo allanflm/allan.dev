@@ -3,24 +3,23 @@ lang: pt
 slugKey: validacao-origem-destino
 altSlug: origin-target-validation
 order: 4
-featured: false
-diagramId: validation-deletes
 title: "Validação entre origem e réplica sem falsos positivos de exclusão"
-shortTitle: "Validação de dados e bugs de delete"
 summary: "Criei um framework de validação de 7 pontos orientado a configuração que compara raw SAP e réplica Databricks usando um ponteiro dinâmico de corte para zerar falsos positivos de janela. Com ele, provei dois bugs reais de propagação de exclusões (100% de falha no batch e registros D gravados na carga inicial)."
 seoDescription: "Framework de validação no Databricks que elimina falsos positivos de exclusão com ponteiro MAX(delta_col) e comprova bugs reais de propagação de deletes."
-metricHighlight: "Framework de 7 pontos · 2 bugs de delete provados · qtd_D = 0"
 stack: "Databricks, PySpark, SQL, Delta Lake, Python"
 role: "Data Engineer júnior (alocado em cliente)"
-scope: "Framework de reconciliação, análise de causa raiz de exclusões"
-diagramCaption: "Reconciliação limitada por ponteiro: ancorar a leitura da Raw no MAX(delta_col) da réplica remove falsos positivos por defasagem de carga e expõe falhas reais de propagação de exclusões."
-sidenotes:
-  - label: "Fim dos falsos positivos"
-    value: "A Raw é filtrada até o MAX(delta_col) da réplica antes de rankear a última versão por chave primária."
-  - label: "Armadilha de pandas"
-    value: "O veredito roda em dicts Python com None, porque pd.NA == 0 devolve pd.NA e fillna(0) mascararia falhas como OK."
-  - label: "Bugs comprovados"
-    value: "100% de falha de delete no batch (1.101/1.101 e 8.988/8.988) e linhas D inseridas na carga inicial."
+scene: "validacao"
+sceneAlt: "Duas tabelas ligadas ao mesmo monitor, que compara uma com a outra."
+plainTitle: "Conferindo se nada se perdeu na cópia"
+problem: "Comparar a origem com a cópia no Databricks dava alarme falso o tempo todo, porque a origem continua recebendo dados depois que a cópia termina."
+did: "Criei um notebook com 7 verificações que compara as duas até o mesmo instante. Com ele provei dois bugs que deixavam na cópia registros já excluídos na origem."
+outcome: "Mais de 1,68 bilhão de registros conferidos em três tabelas, sem divergência"
+flows:
+  - steps:
+      - {"piece": "tabela", "name": "Origem", "note": "histórico completo, com as exclusões"}
+      - {"piece": "motor", "name": "Corte", "note": "lê só até o último instante da cópia"}
+      - {"piece": "motor", "name": "7 verificações", "note": "contagem, versões, exclusões e duplicados"}
+      - {"piece": "monitor", "name": "Veredito", "note": "OK, ou onde está a falha"}
 ---
 
 ## Contexto
