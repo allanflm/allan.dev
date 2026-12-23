@@ -12,8 +12,8 @@ interface Props {
 
 const { lang, title, description, canonicalPath, altHref } = Astro.props;
 const copy = UI[lang];
-const canonicalUrl = new URL(canonicalPath, SITE.url).toString();
-const ogImageUrl = new URL('/og.png', SITE.url).toString();
+const canonicalUrl = new URL(canonicalPath, Astro.site).toString();
+const ogImageUrl = new URL('/og.png', Astro.site).toString();
 const homePrefix = copy.homeHref;
 ---
 <!doctype html>
@@ -34,7 +34,7 @@ const homePrefix = copy.homeHref;
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <link rel="alternate" hreflang={copy.langAttr} href={canonicalUrl} />
-    <link rel="alternate" hreflang={UI[lang === 'en' ? 'pt' : 'en'].langAttr} href={new URL(altHref, SITE.url).toString()} />
+    <link rel="alternate" hreflang={UI[lang === 'en' ? 'pt' : 'en'].langAttr} href={new URL(altHref, Astro.site).toString()} />
     <meta property="og:locale" content={lang === 'en' ? 'en_US' : 'pt_BR'} />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
@@ -53,7 +53,7 @@ const homePrefix = copy.homeHref;
 
     <header class="site-header">
       <div class="wrap nav-bar">
-        <a class="wordmark" href={copy.homeHref}>{SITE.shortName}</a>
+        <a class="wordmark" href={copy.homeHref}>{SITE.name}</a>
         <nav class="nav-links" aria-label={copy.navLabel}>
           <a href={`${homePrefix}#cases`}>{copy.nav.projects}</a>
           <a href={`${homePrefix}#about`}>{copy.nav.about}</a>
@@ -77,7 +77,7 @@ const homePrefix = copy.homeHref;
 
     <footer class="site-footer">
       <div class="wrap footer-inner">
-        <span>{copy.footer.note}</span>
+        <span>{SITE.name}. {copy.footer.note}</span>
         <a href="#top">{copy.footer.top}</a>
       </div>
     </footer>
