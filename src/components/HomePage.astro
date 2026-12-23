@@ -1,7 +1,9 @@
 ---
 import { getCollection } from 'astro:content';
+import { Image } from 'astro:assets';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { SITE, UI, type Lang } from '../data/site';
+import portrait from '../assets/retrato.png';
 
 interface Props {
   lang: Lang;
@@ -10,15 +12,12 @@ interface Props {
 const { lang } = Astro.props;
 const copy = UI[lang];
 
-const allCases = (await getCollection('cases', (entry) => entry.data.lang === lang)).sort(
+const cases = (await getCollection('cases', (entry) => entry.data.lang === lang)).sort(
   (a, b) => a.data.order - b.data.order
 );
 
-const featuredCase = allCases.find((c) => c.data.featured);
-const standardCases = allCases.filter((c) => !c.data.featured);
-
-const caseHref = (slugKey: string) =>
-  lang === 'en' ? `/cases/${slugKey}` : `/pt/cases/${slugKey}`;
+const SCENE_HEIGHT = { genie: 180, replicacao: 223, spot: 229, validacao: 175, documentacao: 174 } as const;
+const caseHref = (slugKey: string) => (lang === 'en' ? `/cases/${slugKey}` : `/pt/cases/${slugKey}`);
 ---
 <BaseLayout
   lang={lang}
@@ -27,180 +26,112 @@ const caseHref = (slugKey: string) =>
   canonicalPath={copy.homeHref}
   altHref={copy.altLangHref}
 >
-  <section class="hero-stage" aria-label={lang === 'en' ? 'Introduction' : 'Apresentação'}>
-    <div class="wrap">
+  <section class="wrap hero">
+    <div class="hero-copy">
+      <Image
+        class="portrait"
+        src={portrait}
+        alt={copy.hero.portraitAlt}
+        width={72}
+        height={72}
+        densities={[1, 2, 3]}
+        loading="eager"
+      />
       <h1>{copy.hero.headline}</h1>
-      <div class="hero-lower">
-        <div class="portrait">
+      <p>{copy.hero.body}</p>
+      <div class="hero-actions">
+        <a class="btn" href="#cases">{copy.hero.cta}</a>
+        <a href={SITE.github} target="_blank" rel="noopener">GitHub</a>
+        <a href={SITE.linkedin} target="_blank" rel="noopener">LinkedIn</a>
+      </div>
+    </div>
+    <picture class="hero-scene">
+      <source media="(prefers-reduced-motion: reduce)" srcset="/img/pixel/hero.png" />
+      <img class="pixel" src="/img/pixel/hero.gif" alt={copy.hero.sceneAlt} width="656" height="544" />
+    </picture>
+  </section>
+
+  <section class="wrap section" id="cases">
+    <header class="section-head">
+      <h2>{copy.projects.heading}</h2>
+      <p>{copy.projects.desc}</p>
+    </header>
+
+    {cases.map(({ data }) => (
+      <article class="project">
+        <div class="project-scene">
           <img
-            src="/img/foto.png"
-            alt={lang === 'en' ? 'Portrait of Allan Felipe Malinoski' : 'Retrato de Allan Felipe Malinoski'}
-            width="116"
-            height="116"
-            fetchpriority="high"
+            class="pixel"
+            src={`/img/pixel/cena-${data.scene}.png`}
+            alt={data.sceneAlt}
+            width="328"
+            height={SCENE_HEIGHT[data.scene]}
+            loading="lazy"
           />
         </div>
-        <div class="hero-copy">
-          <p>
-            <strong>{copy.hero.introStrong}</strong> {copy.hero.introBody}
-          </p>
-          <a class="btn-ivory" href="#cases">{copy.hero.cta}</a>
+        <div class="project-copy">
+          <h3>
+            <a href={caseHref(data.slugKey)}>{data.plainTitle}</a>
+          </h3>
+          <p>{data.problem}</p>
+          <p>{data.did}</p>
+          <p class="outcome">{data.outcome}</p>
+          <a class="project-more" href={caseHref(data.slugKey)} aria-label={`${copy.projects.read}: ${data.plainTitle}`}>
+            {copy.projects.read}
+          </a>
         </div>
-      </div>
-    </div>
+      </article>
+    ))}
   </section>
 
-  <section class="band band-paper" id="cases">
-    <div class="wrap">
-      <div class="band-head">
-        <h2>{copy.casesSection.heading}</h2>
-        <p class="band-desc">{copy.casesSection.desc}</p>
+  <section class="wrap section" id="about">
+    <header class="section-head">
+      <h2>{copy.about.heading}</h2>
+    </header>
+    <div class="about">
+      <div class="about-copy">
+        {copy.about.body.map((p) => <p>{p}</p>)}
+        <h3>{copy.about.stackLabel}</h3>
+        <ul class="stack">
+          {SITE.stack.map((s) => (
+            <li>
+              <img class="pixel" src={`/img/stack/${s.icon}.png`} alt="" width="52" height="52" loading="lazy" />
+              {s.name}
+            </li>
+          ))}
+        </ul>
       </div>
-
-      {featuredCase && (
-        <article class="featured-case">
-          <div class="featured-case-top">
-            <div class="case-meta-col">
-              <span class="case-metric">{featuredCase.data.metricHighlight}</span>
-              <span class="case-stack">{featuredCase.data.stack}</span>
-            </div>
-            <div class="case-row-body">
-              <h3>
-                <a href={caseHref(featuredCase.data.slugKey)}>{featuredCase.data.title}</a>
-              </h3>
-              <p class="case-summary">{featuredCase.data.summary}</p>
-              <a class="text-link case-read-link" href={caseHref(featuredCase.data.slugKey)}>
-                {copy.casesSection.readCasePrefix} {featuredCase.data.shortTitle}
-              </a>
-            </div>
-          </div>
-
-          <div class="data-table-wrap">
-            <p class="data-table-caption">{copy.casesSection.evidenceCaption}</p>
-            <table class="data-table">
-              <thead>
-                <tr>
-                  {copy.casesSection.evidenceHeaders.map((h) => (
-                    <th scope="col">{h}</th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {copy.casesSection.evidenceRows.map((row) => (
-                  <tr>
-                    <td>{row[0]}</td>
-                    <td>{row[1]}</td>
-                    <td>{row[2]}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </article>
-      )}
-
-      <div class="case-index">
-        {standardCases.map((item) => (
-          <article class="case-row">
-            <div class="case-meta-col">
-              <span class="case-metric">{item.data.metricHighlight}</span>
-              <span class="case-stack">{item.data.stack}</span>
-            </div>
-            <div class="case-row-body">
-              <h3>
-                <a href={caseHref(item.data.slugKey)}>{item.data.title}</a>
-              </h3>
-              <p class="case-summary">{item.data.summary}</p>
-              <a class="text-link case-read-link" href={caseHref(item.data.slugKey)}>
-                {copy.casesSection.readCasePrefix} {item.data.shortTitle}
-              </a>
-            </div>
-          </article>
-        ))}
-      </div>
-    </div>
-  </section>
-
-  <section class="band band-forest" id="approach">
-    <div class="wrap">
-      <div class="band-head">
-        <h2>{copy.approachSection.heading}</h2>
-        <p class="band-desc">{copy.approachSection.desc}</p>
-      </div>
-      <div class="approach-grid">
-        {copy.approachSection.items.map((item) => (
-          <article class="approach-item">
-            <h3>{item.title}</h3>
-            <p>{item.body}</p>
-          </article>
-        ))}
-      </div>
-    </div>
-  </section>
-
-  <section class="band band-paper" id="credentials">
-    <div class="wrap">
-      <div class="band-head">
-        <h2>{copy.credentialsSection.heading}</h2>
-      </div>
-
-      <div class="ledger">
-        {copy.credentialsSection.rows.map((row) => (
-          <div class="ledger-row">
-            <div class="ledger-key">{row.key}</div>
-            <div class="ledger-val">
-              {row.val}
-              {'linkHref' in row && row.linkHref && (
-                <span class="ledger-sub">
-                  <a class="text-link" href={row.linkHref} target="_blank" rel="noopener">
-                    {row.linkLabel}
-                  </a>
-                </span>
-              )}
-            </div>
-          </div>
-        ))}
-      </div>
-
-      <div class="cert-block">
-        <h3>{copy.credentialsSection.certHeading}</h3>
-        <div class="ledger">
-          {SITE.certifications.map((cert) => (
-            <div class="ledger-row">
-              <div class="ledger-key">{cert.issuer}</div>
-              <div class="ledger-val cert-flex">
-                <span>{cert.name}</span>
-                <a class="text-link cert-link" href={cert.url} target="_blank" rel="noopener">
-                  {copy.credentialsSection.verifyLabel}
-                </a>
-              </div>
-            </div>
+      <dl class="facts">
+        <div>
+          <dt>{copy.about.certLabel}</dt>
+          {SITE.certifications.map((c) => (
+            <dd>
+              <a href={c.url} target="_blank" rel="noopener">{c.name}</a>
+            </dd>
           ))}
         </div>
-      </div>
+        {copy.about.facts.map((f) => (
+          <div>
+            <dt>{f.key}</dt>
+            <dd>{f.val}</dd>
+          </div>
+        ))}
+        <div>
+          <dt>{copy.about.sideLabel}</dt>
+          <dd>
+            {copy.about.sideBody}{' '}
+            <a href={SITE.cloneTabnewsRepo} target="_blank" rel="noopener">{copy.about.sideLink}</a>
+          </dd>
+        </div>
+      </dl>
     </div>
   </section>
 
-  <section class="band band-stone" id="contact">
-    <div class="wrap">
-      <div class="band-head">
-        <h2>{copy.contactSection.heading}</h2>
-        <p class="band-desc">{copy.contactSection.body}</p>
-      </div>
-      <div class="contact-actions">
-        <a
-          class="btn-forest"
-          href={`mailto:${SITE.email}?subject=Data%20%26%20AI%20Engineering%20-%20Allan%20Malinoski`}
-        >
-          {copy.contactSection.cta}
-        </a>
-        <a class="text-link" href={SITE.linkedin} target="_blank" rel="noopener">
-          {copy.contactSection.linkedinLabel}
-        </a>
-        <a class="text-link" href={SITE.github} target="_blank" rel="noopener">
-          {copy.contactSection.githubLabel}
-        </a>
-      </div>
+  <section class="wrap section" id="contact">
+    <div class="contact">
+      <h2>{copy.contact.heading}</h2>
+      <p>{copy.contact.body}</p>
+      <a class="contact-mail" href={`mailto:${SITE.email}`}>{SITE.email}</a>
     </div>
   </section>
 </BaseLayout>

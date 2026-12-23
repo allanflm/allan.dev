@@ -1,6 +1,13 @@
 import { defineCollection, z } from 'astro:content';
 import { glob } from 'astro/loaders';
 
+const step = z.object({
+  piece: z.enum(['pc', 'banco', 'motor', 'monitor', 'tabela', 'ouro']),
+  name: z.string(),
+  note: z.string(),
+  state: z.enum(['ok', 'err']).optional(),
+});
+
 const cases = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/cases' }),
   schema: z.object({
@@ -8,31 +15,22 @@ const cases = defineCollection({
     slugKey: z.string(),
     altSlug: z.string(),
     order: z.number(),
-    featured: z.boolean().default(false),
-    diagramId: z.enum([
-      'sap-replication',
-      'delta-merge-spot',
-      'validation-deletes',
-      'sap-doc-gen',
-      'genie-governance',
-    ]),
+    // Versão simples: home e topo da página do projeto
+    plainTitle: z.string(),
+    problem: z.string(),
+    did: z.string(),
+    outcome: z.string(),
+    scene: z.enum(['genie', 'replicacao', 'spot', 'validacao', 'documentacao']),
+    sceneAlt: z.string(),
+    flows: z.array(z.object({ label: z.string().optional(), steps: z.array(step).min(2).max(4) })),
+    // Versão técnica: título de busca e detalhe
     title: z.string(),
-    shortTitle: z.string(),
     summary: z.string(),
     seoDescription: z.string(),
-    metricHighlight: z.string(),
     stack: z.string(),
     role: z.string(),
-    scope: z.string(),
     repoUrl: z.string().url().optional(),
     repoLabel: z.string().optional(),
-    diagramCaption: z.string(),
-    sidenotes: z.array(
-      z.object({
-        label: z.string(),
-        value: z.string(),
-      })
-    ),
   }),
 });
 

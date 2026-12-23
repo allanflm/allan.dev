@@ -3,24 +3,23 @@ lang: pt
 slugKey: avaliacao-certificacao-genie
 altSlug: genie-evaluation-certification
 order: 1
-featured: true
-diagramId: genie-governance
 title: "Avaliação e homologação de agentes Databricks Genie antes da produção"
-shortTitle: "Avaliação e homologação no Genie"
 summary: "Construí agentes Text-to-SQL no Databricks Genie, revisei 18 benchmarks de avaliação (corrigindo alucinação por sigla e falsos negativos no avaliador de SQL), estruturei um checklist de 24 itens e publiquei um portal interno de certificação em Databricks Apps."
 seoDescription: "Case real de construção, avaliação por benchmarks e portal de homologação de agentes Databricks Genie em Databricks Apps."
-metricHighlight: "18 benchmarks revisados · checklist de 24 itens · Databricks Apps"
 stack: "Databricks Genie, Unity Catalog, SQL, Databricks Apps"
 role: "Data Engineer júnior (alocado em cliente)"
-scope: "Agentes Text-to-SQL, benchmarks de avaliação, portal de governança"
-diagramCaption: "Ciclo de confiabilidade: corrigir ambiguidades primeiro nas tabelas do Unity Catalog (de-para e linhagem por entidade), combinar instruções com SQLs de exemplo, validar em 15 a 18 benchmarks e homologar no portal em Databricks Apps."
-sidenotes:
-  - label: "Armadilha do avaliador"
-    value: "O benchmark do Genie avalia só o último SQL executado. Consultas de diagnóstico ao final faziam respostas certas falharem."
-  - label: "Correção de alucinação"
-    value: "Uma sigla de filial de 3 letras era confundida com estado brasileiro até entrar uma tabela de-para explícita e regra direta."
-  - label: "Régua de homologação"
-    value: "Checklist de 24 itens, mínimo de 10 SQLs de exemplo verificados e 4 a 6 perguntas iniciais por domínio."
+scene: "genie"
+sceneAlt: "Um computador e uma tabela tratada ligados ao mesmo motor: a pergunta e os dados chegam juntos ao agente."
+plainTitle: "Testando um agente de IA antes de liberar para a empresa"
+problem: "Times de negócio queriam fazer perguntas aos dados sem escrever SQL. O agente acertava as fáceis, mas errava as que dependiam de regra interna, e não avisava."
+did: "Criei tabelas que tiram a dúvida do agente, revisei as perguntas de teste e publiquei um portal onde cada agente passa por um checklist de 24 itens antes de ser liberado."
+outcome: "18 perguntas de teste revisadas, com 1 ponto em aberto que depende do negócio"
+flows:
+  - steps:
+      - {"piece": "ouro", "name": "Tabelas tratadas", "note": "com de-para explícito para siglas"}
+      - {"piece": "motor", "name": "Agente Genie", "note": "regras escritas e 10 ou mais SQLs de exemplo"}
+      - {"piece": "pc", "name": "Testes", "note": "15 a 18 perguntas com resposta conferida"}
+      - {"piece": "monitor", "name": "Portal", "note": "checklist de 24 itens antes de liberar"}
 ---
 
 ## Contexto
@@ -66,12 +65,19 @@ GROUP BY b.regional_comercial;
 - **Publicar o portal em fases em vez de esperar escopo total de admin.** Colocamos o portal de certificação e o checklist no ar com os escopos já liberados para a engenharia, deixando apenas a automação final de compartilhamento para a etapa de admin e ativando desligamento automático por inatividade.
 - **Descartar bot próprio no Teams no primeiro momento.** O bot customizado travou em pré-requisitos administrativos de login unificado; usar o aplicativo oficial do Databricks Genie no Teams destravou os testes muito mais rápido.
 
+## Três falhas encontradas nos testes
+
+| Falha observada | Causa raiz | Correção aplicada |
+|---|---|---|
+| Sigla de filial confundida com estado (UF) | O modelo deduzia o estado pela sigla de 3 letras da filial | Tabela de-para explícita e regra direta nas instruções |
+| Respostas corretas marcadas como erro | O avaliador comparava apenas o último SQL e caía em query de diagnóstico | Revisão dos gabaritos e proibição de consulta diagnóstica ao final |
+| Agente de linhagem achava 1 notebook onde havia 17 | A tabela de captura exigia origem e destino na mesma linha | Tabela de linhagem por entidade e função SQL dedicada |
+
 ## Resultado
 
 - Revisei e estabilizei **18 benchmarks** da prova de conceito operacional (restou apenas 1 ponto em aberto porque a fórmula de valor médio por cliente ainda dependia de definição do próprio negócio).
 - Corrigi a lacuna do agente de linhagem em que uma tabela retornava **1 notebook em vez de 17**, separando dependências confirmadas no catálogo de dependências prováveis via caminho S3.
 - Entreguei o **checklist de certificação de 24 itens**, planilhas-modelo e o portal de homologação publicado em **Databricks Apps**.
-- [PREENCHER: métricas finais de adoção em produção após liberação completa dos escopos administrativos.]
 
 ## O que eu faria diferente
 

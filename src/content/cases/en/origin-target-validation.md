@@ -3,24 +3,23 @@ lang: en
 slugKey: origin-target-validation
 altSlug: validacao-origem-destino
 order: 4
-featured: false
-diagramId: validation-deletes
 title: "Source-to-replica validation without false delete positives"
-shortTitle: "Validation framework & delete bugs"
 summary: "Built a config-driven 7-point validation framework comparing SAP raw tables against Databricks replicas using a dynamic cutoff pointer to eliminate timing false positives. Used it to prove two real delete-propagation bugs (100% failure in batch mode and deleted rows leaking into initial loads)."
 seoDescription: "Databricks data validation framework eliminating false delete positives with dynamic MAX(delta_col) cutoffs and uncovering real raw-to-replica delete bugs."
-metricHighlight: "7-point framework · 2 delete bugs proven · qtd_D = 0 post-fix"
 stack: "Databricks, PySpark, SQL, Delta Lake, Python"
 role: "Junior Data Engineer (embedded)"
-scope: "Reconciliation framework, delete-propagation root cause analysis"
-diagramCaption: "Cutoff-bounded reconciliation: anchoring raw reads to MAX(delta_col) from the replica removes false positives caused by ingestion lag, exposing genuine delete propagation bugs."
-sidenotes:
-  - label: "False-positive fix"
-    value: "Raw history is bounded by MAX(delta_col) from the replica before ranking latest state per PK."
-  - label: "Pandas trap avoided"
-    value: "Verdicts run in pure Python dicts with None, because pd.NA == 0 returns pd.NA and fillna(0) masks failures as OK."
-  - label: "Bugs proven"
-    value: "100% delete failure in batch mode (1,101/1,101 and 8,988/8,988) plus deleted rows inserted during full loads."
+scene: "validacao"
+sceneAlt: "Two tables connected to the same monitor, which compares one against the other."
+plainTitle: "Checking that nothing got lost in the copy"
+problem: "Comparing the source with its copy in Databricks kept raising false alarms, because the source keeps receiving data after the copy finishes."
+did: "I built a notebook with 7 checks that compares both up to the same instant. With it I proved two bugs that left records in the copy after they had been deleted at the source."
+outcome: "More than 1.68 billion records checked across three tables, with no divergence"
+flows:
+  - steps:
+      - {"piece": "tabela", "name": "Source", "note": "full history, deletes included"}
+      - {"piece": "motor", "name": "Cutoff", "note": "reads only up to the last instant of the copy"}
+      - {"piece": "motor", "name": "7 checks", "note": "counts, versions, deletes and duplicates"}
+      - {"piece": "monitor", "name": "Verdict", "note": "OK, or where it failed"}
 ---
 
 ## Context

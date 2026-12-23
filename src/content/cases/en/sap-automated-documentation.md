@@ -3,26 +3,25 @@ lang: en
 slugKey: sap-automated-documentation
 altSlug: documentacao-automatizada-sap
 order: 5
-featured: false
-diagramId: sap-doc-gen
 title: "Automating technical documentation for ~282 SAP entities"
-shortTitle: "Automated docs for ~282 SAP entities"
 summary: "Replaced slow, inconsistent manual handoff sheets across a SAP S/4HANA to Databricks rollout with a Python notebook that parses metadata CSVs, applies ingestion-type rules, renders 10 standardized HTML sections per entity, and packages ~282 documents into a single downloadable ZIP."
 seoDescription: "Python and Databricks notebook that automates standardized 10-section technical HTML documentation across ~282 SAP S/4HANA entities from a metadata CSV."
-metricHighlight: "~282 SAP entities · 10 standard sections · single ZIP handoff"
 stack: "Python, Pandas, Databricks, Delta Lake, HTML/CSS, SAP S/4HANA"
 role: "Junior Data Engineer (embedded)"
-scope: "Delivery automation, operational handoff standardization"
 repoUrl: "https://github.com/allanflm/sap-databricks-doc-gen"
 repoLabel: "github.com/allanflm/sap-databricks-doc-gen"
-diagramCaption: "Metadata-driven documentation generator: reads a SAP catalog CSV with encoding fallback, routes TABLE vs. CDS VIEW delta rules, renders 10 standardized HTML sections per entity, and outputs a downloadable ZIP."
-sidenotes:
-  - label: "Scale covered"
-    value: "Approximately 282 SAP entities documented through the internal version of the notebook."
-  - label: "Rule routing"
-    value: "TABLE maps to 12h CDC; CDS VIEW maps to a 12h Delta pointer automatically."
-  - label: "Public reference"
-    value: "Sanitized, reusable version published at github.com/allanflm/sap-databricks-doc-gen."
+scene: "documentacao"
+sceneAlt: "An engine connected to two monitors: one program generates many documents."
+plainTitle: "Documenting about 282 SAP entities without copy and paste"
+problem: "Every SAP table or view brought into Databricks needed a document with its keys, paths and deadlines. Filling them in by hand was slow and led to copying mistakes."
+did: "I wrote a Python notebook that reads a spreadsheet and generates a 10-section document for each one. If a row has a problem, it goes to an error list and the rest carries on."
+outcome: "About 282 documents generated in a single run"
+flows:
+  - steps:
+      - {"piece": "pc", "name": "CSV spreadsheet", "note": "about 282 entities"}
+      - {"piece": "motor", "name": "Python notebook", "note": "applies the rule for each type"}
+      - {"piece": "monitor", "name": "HTML documents", "note": "10 sections in each"}
+      - {"piece": "tabela", "name": "ZIP file", "note": "ready to hand over"}
 ---
 
 ## Context
@@ -67,7 +66,6 @@ def resolve_delta(objeto: str) -> str:
 - Generated standardized 10-section technical documentation across **approximately 282 SAP entities** in a single reproducible run.
 - Eliminated manual path typos and ensured uniform SLA, runbook, and cluster-tag metadata across the handoff package.
 - Published a sanitized, reusable open-source version of the notebook at [github.com/allanflm/sap-databricks-doc-gen](https://github.com/allanflm/sap-databricks-doc-gen).
-- [PREENCHER: estimated hours saved compared to manual documentation per table.]
 
 ## What I would do differently
 

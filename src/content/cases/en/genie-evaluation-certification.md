@@ -3,24 +3,23 @@ lang: en
 slugKey: genie-evaluation-certification
 altSlug: avaliacao-certificacao-genie
 order: 1
-featured: true
-diagramId: genie-governance
 title: "Evaluating and certifying Databricks Genie agents before production"
-shortTitle: "Databricks Genie evaluation & certification"
 summary: "Built natural-language SQL agents in Databricks Genie, debugged 18 evaluation benchmarks (fixing acronym hallucinations and false-negative SQL grading), defined a 24-item certification checklist, and published an internal certification portal with Databricks Apps."
 seoDescription: "Production case study on building, benchmarking, and certifying Databricks Genie agents with lookup tables, SQL ground truth, and a Databricks Apps portal."
-metricHighlight: "18 benchmarks audited · 24-item checklist · Databricks Apps portal"
 stack: "Databricks Genie, Unity Catalog, SQL, Databricks Apps"
 role: "Junior Data Engineer (embedded)"
-scope: "Text-to-SQL agents, evaluation benchmarks, governance portal"
-diagramCaption: "Reliability loop: fix schema ambiguities in Unity Catalog lookup and lineage tables first, pair instructions with example SQL, verify against 15 to 18 benchmarks, and gate promotion through a Databricks Apps portal."
-sidenotes:
-  - label: "Evaluation trap"
-    value: "Genie benchmarks grade only the final SQL statement. Diagnostic queries at the end caused valid answers to fail."
-  - label: "Hallucination fix"
-    value: "A 3-letter branch acronym was misread as a Brazilian state code until an explicit lookup table and instruction rule replaced guessing."
-  - label: "Certification bar"
-    value: "24-item checklist, at least 10 verified example SQL queries, and 4 to 6 starter questions per domain."
+scene: "genie"
+sceneAlt: "A computer and a curated table connected to the same engine: the question and the data reach the agent together."
+plainTitle: "Testing an AI agent before the company relies on it"
+problem: "Business teams wanted to ask questions about their data without writing SQL. The agent got the easy ones right, but got the ones that depend on internal rules wrong, and gave no warning."
+did: "I built tables that remove the ambiguity, reviewed the test questions, and published a portal where every agent goes through a 24-item checklist before release."
+outcome: "18 test questions reviewed, with 1 open point that depends on a business decision"
+flows:
+  - steps:
+      - {"piece": "ouro", "name": "Curated tables", "note": "with explicit lookups for acronyms"}
+      - {"piece": "motor", "name": "Genie agent", "note": "written rules and 10 or more example queries"}
+      - {"piece": "pc", "name": "Tests", "note": "15 to 18 questions with a checked answer"}
+      - {"piece": "monitor", "name": "Portal", "note": "24-item checklist before release"}
 ---
 
 ## Context
@@ -66,12 +65,19 @@ GROUP BY b.commercial_region;
 - **Phased certification portal instead of waiting for full admin scope.** We shipped the portal and checklist workflow first on scopes already available to the engineering team, leaving final share-automation hooks for the admin phase, and configured the app to stop automatically when idle.
 - **Discarded a custom Teams bot early.** A custom bot stalled on unified-login admin prerequisites; using the official Databricks Genie integration for Teams unblocked testing much faster.
 
+## Three failures the tests caught
+
+| Failure observed | Root cause | Applied fix |
+|---|---|---|
+| State code confused with branch code | Model guessed state from a 3-letter branch acronym | Explicit lookup table and domain rule |
+| Valid answers scored as wrong | Evaluator checked only the final SQL query, hitting a diagnostic tail query | Updated ground truth and banned trailing diagnostic queries |
+| Lineage agent returned 1 notebook instead of 17 | Capture table required both source and target present on the same row | Entity-level lineage table and dedicated SQL function |
+
 ## Result
 
 - Audited and stabilized **18 benchmarks** for the operational movement POC (only one item remained open because the business itself had not yet defined the average-value-per-client formula).
 - Resolved the lineage agent gap where an entity previously returned **1 notebook instead of 17**, and separated confirmed table dependencies from probable S3-path dependencies.
 - Published a **24-item certification checklist**, authoring templates, and a **Databricks Apps** homologation portal to standardize how new Genie spaces move toward production.
-- [PREENCHER: final production adoption metrics after admin approval of workspace scopes and user rollout.]
 
 ## What I would do differently
 

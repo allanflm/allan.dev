@@ -3,24 +3,23 @@ lang: en
 slugKey: sap-s4hana-to-databricks
 altSlug: sap-s4hana-para-databricks
 order: 2
-featured: false
-diagramId: sap-replication
 title: "Replacing a paid SAP S/4HANA replication tool with an internal Databricks component"
-shortTitle: "SAP S/4HANA to Databricks replication"
-summary: "Migrated SAP S/4HANA table replication into Databricks from a commercial tool to an internal hybrid component. Validated an initial load above 22 million rows on one delivery table and confirmed ~US$ 1,412/year in savings across two heavy tables, while documenting real driver-memory limits under parallelism."
+summary: "Validated and compared the move from a commercial SAP S/4HANA replication tool to an internal hybrid component in Databricks. Checked an initial load above 22 million rows on one delivery table and confirmed ~US$ 1,412/year in savings across two heavy tables, while documenting real driver-memory limits under parallelism."
 seoDescription: "Production case study replacing a commercial SAP S/4HANA to Databricks replication tool with an internal component, 22M+ initial rows, and confirmed cost savings."
-metricHighlight: "22M+ initial rows · ~US$ 1,412/yr confirmed savings (2 tables)"
 stack: "Databricks, PySpark, SQL, Delta Lake, Unity Catalog, SAP S/4HANA"
 role: "Junior Data Engineer (embedded)"
-scope: "Migration testing, FinOps comparison, parallel cutover validation"
-diagramCaption: "Side-by-side cutover: moving from a commercial replication tool to an internal hybrid Databricks component feeding Delta replicas governed by Unity Catalog, bounded by driver-memory batching."
-sidenotes:
-  - label: "Confirmed volume"
-    value: "Initial load above 22 million rows verified on one core SAP delivery-item table."
-  - label: "Confirmed FinOps"
-    value: "Approximately US$ 1,412/year saved across two heavy tables in the streaming comparison."
-  - label: "Honest limit"
-    value: "Running 30 tables in parallel triggered DriverError; stabilized by splitting runs into batches of 15."
+scene: "replicacao"
+sceneAlt: "A computer, an engine and a table in sequence: data leaves SAP, goes through the component and lands in the replica."
+plainTitle: "Replacing a paid tool with one built in-house"
+problem: "A client was paying for a commercial tool to copy SAP tables into Databricks, and every failure was hard to investigate. The team built its own component."
+did: "My part was comparing the two. I checked that the data matched, measured runtime and cost, and recorded how many tables can run at once before the process breaks."
+outcome: "More than 22 million rows checked on one table, with no divergence"
+flows:
+  - steps:
+      - {"piece": "pc", "name": "SAP S/4HANA", "note": "tables and CDS Views"}
+      - {"piece": "tabela", "name": "Raw layer", "note": "keeps every change"}
+      - {"piece": "motor", "name": "Internal component", "note": "full and incremental loads, 15 tables at a time"}
+      - {"piece": "tabela", "name": "Replica", "note": "latest version of each record"}
 ---
 
 ## Context
@@ -46,7 +45,6 @@ Instead of switching every table at once, we evaluated the component in three mo
 - **Keep the scope incremental rather than big-bang cutover.** The largest gains appeared on heavy high-churn tables, while smaller tables showed modest improvements. Presenting that split honestly to leadership avoided overpromising savings across the entire catalog.
 - **Reject statistically invalid parallel benchmarks.** During a 22M+ row benchmark on a major delivery-item table, running legacy and new jobs concurrently caused CPU contention on shared resources. I flagged that comparison as statistically invalid instead of reporting skewed speedups.
 - **Throttle parallel execution to batches of 15 tables.** When 30 tables ran concurrently in one workflow, 17 of 30 failed with `DriverError` due to driver memory exhaustion. Rather than masking the failure with retries, we documented the ceiling and split execution into batches of 15 while driver sizing was investigated.
-- **Keep legacy tool as reference baseline until full sign-off.** [PREENCHER: final cutover date and whether the 30-table driver memory root cause was later solved by resizing or splitting workflows.]
 
 ## Result
 
