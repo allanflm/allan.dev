@@ -8,6 +8,7 @@ summary: "Built natural-language SQL agents in Databricks Genie, debugged 18 eva
 seoDescription: "Production case study on building, benchmarking, and certifying Databricks Genie agents with lookup tables, SQL ground truth, and a Databricks Apps portal."
 stack: "Databricks Genie, Unity Catalog, SQL, Databricks Apps"
 role: "Junior Data Engineer (embedded)"
+demand: "Put Genie agents live only after they are tested and approved"
 scene: "genie"
 sceneAlt: "A computer and a curated table connected to the same engine: the question and the data reach the agent together."
 plainTitle: "Testing an AI agent before the company relies on it"

@@ -91,6 +91,7 @@ PECAS = ["pc", "banco", "motor", "monitor", "tabela", "ouro"]
 if __name__ == "__main__":
     SAIDA.mkdir(parents=True, exist_ok=True)
     for n in PECAS: save_png(carregar(n), SAIDA / f"{n}.png", 2)
+    save_png(base_vazia(), SAIDA / "vazia.png", 2)
     for n, (p, l) in CENAS.items(): save_png(cena(p, l), SAIDA / f"cena-{n}.png", 2)
     save_png(cena(*HERO), SAIDA / "hero.png", 2)
     save_gif([cena(*HERO, t=i / 12) for i in range(12)], SAIDA / "hero.gif", 2, 110)

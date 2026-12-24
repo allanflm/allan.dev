@@ -1,7 +1,8 @@
 ---
 import { render, type CollectionEntry } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import Flow from './Flow.astro';
+import Stage from './Stage.astro';
+import CaseFacts from './CaseFacts.astro';
 import { SITE, UI, type Lang } from '../data/site';
 
 interface Props {
@@ -46,9 +47,9 @@ const caseHref = (slugKey: string, l: Lang = lang) => (l === 'en' ? `/cases/${sl
   </header>
 
   <section class="wrap">
+    <h2 class="flow-title">{copy.casePage.flowTitle}</h2>
     <div class="flow-panel">
-      <h2>{copy.casePage.flowTitle}</h2>
-      <Flow flows={data.flows} lang={lang} />
+      <Stage flows={data.flows} lang={lang} />
     </div>
   </section>
 
@@ -64,20 +65,11 @@ const caseHref = (slugKey: string, l: Lang = lang) => (l === 'en' ? `/cases/${sl
           ))}
         </ul>
       </nav>
-      <dl>
+      <dl class="case-role">
         <dt>{copy.casePage.role}</dt>
         <dd>{data.role}</dd>
-        <dt>{copy.casePage.stack}</dt>
-        <dd>{data.stack}</dd>
-        {data.repoUrl && (
-          <>
-            <dt>{copy.casePage.repo}</dt>
-            <dd>
-              <a href={data.repoUrl} target="_blank" rel="noopener">{data.repoLabel ?? data.repoUrl}</a>
-            </dd>
-          </>
-        )}
       </dl>
+      <CaseFacts data={data} lang={lang} />
     </aside>
 
     <article class="prose">

@@ -1,0 +1,38 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { UI, type Lang } from '../data/site';
+
+interface Props {
+  data: CollectionEntry<'cases'>['data'];
+  lang: Lang;
+}
+
+const { data, lang } = Astro.props;
+const copy = UI[lang].projects;
+---
+<dl class="case-facts">
+  <div>
+    <dt>{copy.demand}</dt>
+    <dd>{data.demand}</dd>
+  </div>
+  <div>
+    <dt>{copy.tools}</dt>
+    <dd>{data.stack}</dd>
+  </div>
+  <div>
+    <dt>{copy.code}</dt>
+    <dd>
+      {data.repoUrl ? (
+        <a href={data.repoUrl} target="_blank" rel="noopener">{data.repoLabel ?? data.repoUrl}</a>
+      ) : (
+        copy.codePrivate
+      )}
+      {data.relatedUrl && (
+        <>
+          {' '}{copy.related}{' '}
+          <a href={data.relatedUrl} target="_blank" rel="noopener">{data.relatedLabel ?? data.relatedUrl}</a>
+        </>
+      )}
+    </dd>
+  </div>
+</dl>

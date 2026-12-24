@@ -53,7 +53,12 @@ export const UI = {
     },
     projects: {
       heading: 'Projects',
-      desc: 'Work done for real clients, whose names I leave out.',
+      desc: 'Real requests I worked on through Hvar Consulting. I leave client names out. Pick one and follow the data.',
+      demand: 'The request',
+      tools: 'Tools',
+      code: 'Code',
+      codePrivate: 'Belongs to the client, not public.',
+      related: 'A personal project with the same idea:',
       read: 'Read the project',
     },
     about: {
@@ -98,6 +103,7 @@ export const UI = {
       ok: 'Works',
       err: 'Fails',
     },
+    stage: { step: 'Step {i} of {n}', back: 'Back', next: 'Next', nextPhase: 'See what changed', restart: 'Start over', phase: 'Moment' },
   },
   pt: {
     langAttr: 'pt-BR',
@@ -122,7 +128,12 @@ export const UI = {
     },
     projects: {
       heading: 'Projetos',
-      desc: 'Trabalhos feitos em clientes reais, sem citar o nome deles.',
+      desc: 'Demandas reais que atendi pela Hvar Consulting. Não cito o nome dos clientes. Escolha uma e siga o caminho dos dados.',
+      demand: 'A demanda',
+      tools: 'Ferramentas',
+      code: 'Código',
+      codePrivate: 'É do cliente, não é público.',
+      related: 'Um projeto meu com a mesma ideia:',
       read: 'Ler o projeto',
     },
     about: {
@@ -167,5 +178,6 @@ export const UI = {
       ok: 'Funciona',
       err: 'Falha',
     },
+    stage: { step: 'Passo {i} de {n}', back: 'Voltar', next: 'Próximo', nextPhase: 'Ver o depois', restart: 'Recomeçar', phase: 'Momento' },
   },
 } as const;
