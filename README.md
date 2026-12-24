@@ -1,8 +1,8 @@
-# allan.dev
+# allanflm.github.io
 
 Portfólio de Allan Felipe Malinoski, Data Engineer trabalhando com agentes de IA. Em português e inglês.
 
-**Site:** https://allan-dev-seven.vercel.app/pt
+**Site:** https://allanflm.github.io/pt/
 
 ![Um servidor envia dados a um motor, que alimenta um armazenamento em camadas, que alimenta um painel](public/img/pixel/hero.gif)
 
@@ -41,4 +41,4 @@ Todo texto existe nos dois idiomas. Ao mudar um, mude o outro.
 
 - [Astro](https://astro.build), com páginas estáticas e pouco JavaScript.
 - Pixel art gerada em Python, com um kit próprio de máquinas isométricas.
-- Publicação na Vercel a cada merge na `main`.
+- Publicação no GitHub Pages a cada merge na `main`. A Vercel gera a prévia de cada PR.
