@@ -8,6 +8,7 @@ summary: "Investiguei falhas intermitentes de MERGE com CHECKPOINT_RDD_BLOCK_ID_
 seoDescription: "Postmortem real em produção no Databricks: correção de CHECKPOINT_RDD_BLOCK_ID_NOT_FOUND em MERGE Delta de 500+ colunas usando materializeSource."
 stack: "Databricks, Delta Lake, PySpark, AWS Spot Instances"
 role: "Data Engineer júnior (alocado em cliente)"
+demand: "Estabilizar a carga incremental de uma tabela financeira do SAP"
 scene: "spot"
 sceneAlt: "Dois servidores e um motor ao lado de uma base vazia, onde havia um servidor que foi retirado."
 plainTitle: "Uma carga que caía no meio do caminho"
@@ -17,7 +18,7 @@ outcome: "Erro eliminado com uma única configuração, mantendo as máquinas ma
 flows:
   - steps:
       - {"piece": "tabela", "name": "Tabela de origem", "note": "mais de 500 colunas"}
-      - {"piece": "banco", "name": "Máquina spot", "note": "guarda uma cópia temporária e é retirada", "state": "err"}
+      - {"piece": "banco", "name": "Máquina spot", "gone": true, "note": "guarda uma cópia temporária e é retirada", "state": "err"}
       - {"piece": "motor", "name": "MERGE", "note": "procura a cópia, não acha e aborta", "state": "err"}
     label: "Antes"
   - steps:

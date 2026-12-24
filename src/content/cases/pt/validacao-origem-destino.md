@@ -8,6 +8,7 @@ summary: "Criei um framework de validação de 7 pontos orientado a configuraç�
 seoDescription: "Framework de validação no Databricks que elimina falsos positivos de exclusão com ponteiro MAX(delta_col) e comprova bugs reais de propagação de deletes."
 stack: "Databricks, PySpark, SQL, Delta Lake, Python"
 role: "Data Engineer júnior (alocado em cliente)"
+demand: "Validar a réplica do SAP no Databricks contra a origem"
 scene: "validacao"
 sceneAlt: "Duas tabelas ligadas ao mesmo monitor, que compara uma com a outra."
 plainTitle: "Conferindo se nada se perdeu na cópia"

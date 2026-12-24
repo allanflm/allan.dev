@@ -8,6 +8,7 @@ summary: "Investigated intermittent Delta MERGE crashes throwing CHECKPOINT_RDD_
 seoDescription: "Production incident postmortem: fixing CHECKPOINT_RDD_BLOCK_ID_NOT_FOUND during Delta MERGE on a 500+ column table using spark.databricks.delta.merge.materializeSource."
 stack: "Databricks, Delta Lake, PySpark, AWS Spot Instances"
 role: "Junior Data Engineer (embedded)"
+demand: "Stabilize the incremental load of an SAP financial table"
 scene: "spot"
 sceneAlt: "Two servers and an engine next to an empty base, where a server has been taken away."
 plainTitle: "A load that kept dying halfway through"
@@ -17,7 +18,7 @@ outcome: "Error eliminated with a single setting, keeping the cheaper machines"
 flows:
   - steps:
       - {"piece": "tabela", "name": "Source table", "note": "more than 500 columns"}
-      - {"piece": "banco", "name": "Spot machine", "note": "holds a temporary copy and gets reclaimed", "state": "err"}
+      - {"piece": "banco", "name": "Spot machine", "gone": true, "note": "holds a temporary copy and gets reclaimed", "state": "err"}
       - {"piece": "motor", "name": "MERGE", "note": "looks for the copy, fails and aborts", "state": "err"}
     label: "Before"
   - steps:

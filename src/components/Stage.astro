@@ -1,0 +1,165 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { UI, type Lang } from '../data/site';
+
+interface Props {
+  flows: CollectionEntry<'cases'>['data']['flows'];
+  lang: Lang;
+}
+
+const { flows, lang } = Astro.props;
+const state = UI[lang].casePage;
+const copy = UI[lang].stage;
+
+// Malha isométrica 2:1. Cada peça fica presa pelo vértice de baixo da base.
+const DX = 172;
+const DY = 86;
+// Altura de cada peça em pixels de tela (a largura é sempre 140)
+const HEIGHT = { pc: 121, banco: 126, motor: 115, monitor: 126, tabela: 116, ouro: 116 } as const;
+
+const routes = flows.map((flow) => {
+  const n = flow.steps.length;
+  const at = (i: number) => ({ x: 165 + ((4 - n) * DX) / 2 + i * DX, y: 150 + ((4 - n) * DY) / 2 + i * DY });
+  const wires = flow.steps.slice(1).map((_, i) => {
+    const { x, y } = at(i);
+    return { x1: x + 38, y1: y - 28, x2: x + DX - 44, y2: y + DY - 69 };
+  });
+  return { ...flow, wires, steps: flow.steps.map((s) => ({ ...s, ...at(flow.steps.indexOf(s)) })) };
+});
+const sentence = (t: string) => t[0].toUpperCase() + t.slice(1);
+---
+<div
+  class="stage"
+  data-step={copy.step}
+  data-next={copy.next}
+  data-next-phase={copy.nextPhase}
+  data-restart={copy.restart}
+  data-ok={state.ok}
+  data-err={state.err}
+>
+  {routes.length > 1 && (
+    <div class="phase" role="group" aria-label={copy.phase}>
+      {routes.map((r, i) => (
+        <button type="button" class="key" data-route={i} aria-pressed={i === 0 ? 'true' : 'false'}>{r.label}</button>
+      ))}
+    </div>
+  )}
+  {routes.map((r, i) => (
+    <div class:list={['route', { on: i === 0 }]}>
+      {r.label && <p class="route-label">{r.label}</p>}
+      <svg class="wires" aria-hidden="true">
+        {r.wires.map((w) => (
+          <g>
+            <line {...w} />
+            <path d={`M${w.x2 + 8} ${w.y2 + 4}l-13-1 5-10z`} />
+          </g>
+        ))}
+      </svg>
+      <i class="packet" aria-hidden="true"></i>
+      {r.steps.map((s, k) => (
+        <button
+          type="button"
+          class:list={['node', s.state]}
+          style={`--x:${s.x}px;--y:${s.y}px`}
+          aria-current={k === 0 ? 'step' : undefined}
+          data-name={s.name}
+          data-note={sentence(s.note)}
+          data-state={s.state}
+        >
+          <img class="pixel" src={`/img/pixel/${s.piece}.png`} alt="" width="140" height={HEIGHT[s.piece]} />
+          {s.gone && <img class="pixel base" src="/img/pixel/vazia.png" alt="" width="140" height="82" />}
+          <span>
+            <span class="tag">
+              {s.state && <span aria-hidden="true">{s.state === 'err' ? '✕' : '✓'}</span>}
+              {s.name}
+            </span>
+            <span class="inline-note">
+              {sentence(s.note)}
+              {s.state && <b class={`mark ${s.state}`}>{state[s.state]}</b>}
+            </span>
+          </span>
+        </button>
+      ))}
+    </div>
+  ))}
+  <div class="step">
+    <div class="step-text" aria-live="polite">
+      <small></small>
+      <strong></strong>
+      <p></p>
+      <span class="mark"></span>
+    </div>
+    <div class="ctl">
+      <button type="button" class="key" data-go="-1">{copy.back}</button>
+      <button type="button" class="key main" data-go="1">{copy.next}</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('.stage').forEach((stage) => {
+    const text = stage.dataset;
+    const routes = [...stage.querySelectorAll<HTMLElement>('.route')];
+    const phases = [...stage.querySelectorAll<HTMLButtonElement>('[data-route]')];
+    const nodesOf = (r: number) => [...routes[r].querySelectorAll<HTMLButtonElement>('.node')];
+    const [back, next] = stage.querySelectorAll<HTMLButtonElement>('[data-go]');
+    const [count, name, note, mark] = stage.querySelector('.step-text')!.children;
+    let route = 0;
+    let step = 0;
+
+    function show() {
+      const nodes = nodesOf(route);
+      const last = nodes.length - 1;
+      const now = nodes[step].dataset;
+      const failed = step === last && now.state === 'err';
+
+      routes.forEach((r, i) => r.classList.toggle('on', i === route));
+      phases.forEach((p, i) => p.setAttribute('aria-pressed', String(i === route)));
+      nodes.forEach((node, i) => {
+        if (i === step) node.setAttribute('aria-current', 'step');
+        else node.removeAttribute('aria-current');
+        node.classList.toggle('past', i < step);
+      });
+      routes[route].querySelectorAll('.wires g').forEach((g, i) => {
+        g.setAttribute('class', failed && i === last - 1 ? 'bad' : i < step ? 'done' : '');
+      });
+
+      // O dado anda na ligação que chega ao passo atual (no primeiro, na que sai dele)
+      const line = routes[route].querySelectorAll('.wires line')[Math.max(step - 1, 0)];
+      const [x1, y1, x2, y2] = ['x1', 'y1', 'x2', 'y2'].map((a) => Number(line.getAttribute(a)));
+      const packet = routes[route].querySelector<HTMLElement>('.packet')!;
+      packet.classList.toggle('stuck', failed);
+      const spots = { a: [x1 + 6, y1 + 3], b: [x2 - 8, y2 - 4], m: [(x1 + x2) / 2, (y1 + y2) / 2] };
+      for (const [k, [x, y]] of Object.entries(spots)) {
+        packet.style.setProperty(`--${k}x`, `${x}px`);
+        packet.style.setProperty(`--${k}y`, `${y}px`);
+      }
+
+      count.textContent = text.step!.replace('{i}', String(step + 1)).replace('{n}', String(nodes.length));
+      name.textContent = now.name!;
+      note.textContent = now.note!;
+      mark.className = `mark ${now.state ?? ''}`;
+      mark.textContent = now.state ? (now.state === 'err' ? `✕ ${text.err}` : `✓ ${text.ok}`) : '';
+      back.disabled = step === 0 && route === 0;
+      next.textContent = step < last ? text.next! : route < routes.length - 1 ? text.nextPhase! : text.restart!;
+    }
+
+    back.addEventListener('click', () => {
+      if (step > 0) step--;
+      else step = nodesOf(--route).length - 1;
+      show();
+      if (back.disabled) next.focus({ preventScroll: true });
+    });
+    next.addEventListener('click', () => {
+      if (step < nodesOf(route).length - 1) step++;
+      else {
+        step = 0;
+        route = (route + 1) % routes.length;
+      }
+      show();
+    });
+    phases.forEach((p, i) => p.addEventListener('click', () => { route = i; step = 0; show(); }));
+    routes.forEach((_, r) => nodesOf(r).forEach((n, i) => n.addEventListener('click', () => { step = i; show(); })));
+    show();
+  });
+</script>

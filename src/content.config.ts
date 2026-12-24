@@ -6,6 +6,8 @@ const step = z.object({
   name: z.string(),
   note: z.string(),
   state: z.enum(['ok', 'err']).optional(),
+  // A máquina some no passo seguinte e sobra só a base
+  gone: z.boolean().optional(),
 });
 
 const cases = defineCollection({
@@ -15,6 +17,8 @@ const cases = defineCollection({
     slugKey: z.string(),
     altSlug: z.string(),
     order: z.number(),
+    // O que foi pedido, em uma linha
+    demand: z.string(),
     // Versão simples: home e topo da página do projeto
     plainTitle: z.string(),
     problem: z.string(),
@@ -31,6 +35,9 @@ const cases = defineCollection({
     role: z.string(),
     repoUrl: z.string().url().optional(),
     repoLabel: z.string().optional(),
+    // Projeto pessoal público que mostra a mesma ideia
+    relatedUrl: z.string().url().optional(),
+    relatedLabel: z.string().optional(),
   }),
 });
 

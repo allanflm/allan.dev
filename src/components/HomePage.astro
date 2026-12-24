@@ -2,6 +2,8 @@
 import { getCollection } from 'astro:content';
 import { Image } from 'astro:assets';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import Stage from './Stage.astro';
+import CaseFacts from './CaseFacts.astro';
 import { SITE, UI, type Lang } from '../data/site';
 import portrait from '../assets/retrato.png';
 
@@ -16,7 +18,6 @@ const cases = (await getCollection('cases', (entry) => entry.data.lang === lang)
   (a, b) => a.data.order - b.data.order
 );
 
-const SCENE_HEIGHT = { genie: 180, replicacao: 223, spot: 229, validacao: 175, documentacao: 174 } as const;
 const caseHref = (slugKey: string) => (lang === 'en' ? `/cases/${slugKey}` : `/pt/cases/${slugKey}`);
 ---
 <BaseLayout
@@ -32,20 +33,20 @@ const caseHref = (slugKey: string) => (lang === 'en' ? `/cases/${slugKey}` : `/p
         class="portrait"
         src={portrait}
         alt={copy.hero.portraitAlt}
-        width={72}
-        height={72}
+        width={76}
+        height={76}
         densities={[1, 2, 3]}
         loading="eager"
       />
       <h1>{copy.hero.headline}</h1>
       <p>{copy.hero.body}</p>
       <div class="hero-actions">
-        <a class="btn" href="#cases">{copy.hero.cta}</a>
+        <a class="key main" href="#cases">{copy.hero.cta}</a>
         <a href={SITE.github} target="_blank" rel="noopener">GitHub</a>
         <a href={SITE.linkedin} target="_blank" rel="noopener">LinkedIn</a>
       </div>
     </div>
-    <picture class="hero-scene">
+    <picture class="hero-scene floor">
       <source media="(prefers-reduced-motion: reduce)" srcset="/img/pixel/hero.png" />
       <img class="pixel" src="/img/pixel/hero.gif" alt={copy.hero.sceneAlt} width="656" height="544" />
     </picture>
@@ -57,31 +58,38 @@ const caseHref = (slugKey: string) => (lang === 'en' ? `/cases/${slugKey}` : `/p
       <p>{copy.projects.desc}</p>
     </header>
 
-    {cases.map(({ data }) => (
-      <article class="project">
-        <div class="project-scene">
-          <img
-            class="pixel"
-            src={`/img/pixel/cena-${data.scene}.png`}
-            alt={data.sceneAlt}
-            width="328"
-            height={SCENE_HEIGHT[data.scene]}
-            loading="lazy"
-          />
-        </div>
-        <div class="project-copy">
-          <h3>
-            <a href={caseHref(data.slugKey)}>{data.plainTitle}</a>
+    <div class="bench">
+      {cases.map(({ data }, i) => (
+        <>
+          <h3 class="pick-head">
+            <button class:list={['pick', { on: i === 0 }]} type="button" aria-expanded={i === 0 ? 'true' : 'false'} aria-controls={`p-${data.slugKey}`}>
+              <strong>{data.plainTitle}</strong>
+              <span>{data.outcome}</span>
+            </button>
           </h3>
-          <p>{data.problem}</p>
-          <p>{data.did}</p>
-          <p class="outcome">{data.outcome}</p>
-          <a class="project-more" href={caseHref(data.slugKey)} aria-label={`${copy.projects.read}: ${data.plainTitle}`}>
-            {copy.projects.read}
-          </a>
-        </div>
-      </article>
-    ))}
+          <div class:list={['panel', { on: i === 0 }]} id={`p-${data.slugKey}`}>
+            <Stage flows={data.flows} lang={lang} />
+            <div class="story">
+              <div>
+                <h4>{copy.casePage.problem}</h4>
+                <p>{data.problem}</p>
+              </div>
+              <div>
+                <h4>{copy.casePage.did}</h4>
+                <p>{data.did}</p>
+              </div>
+              <div class="end">
+                <p>{data.outcome}</p>
+                <a class="key" href={caseHref(data.slugKey)} aria-label={`${copy.projects.read}: ${data.plainTitle}`}>
+                  {copy.projects.read}
+                </a>
+              </div>
+              <CaseFacts data={data} lang={lang} />
+            </div>
+          </div>
+        </>
+      ))}
+    </div>
   </section>
 
   <section class="wrap section" id="about">
@@ -95,7 +103,7 @@ const caseHref = (slugKey: string) => (lang === 'en' ? `/cases/${slugKey}` : `/p
         <ul class="stack">
           {SITE.stack.map((s) => (
             <li>
-              <img class="pixel" src={`/img/stack/${s.icon}.png`} alt="" width="52" height="52" loading="lazy" />
+              <img class="pixel" src={`/img/stack/${s.icon}.png`} alt="" width="64" height="64" loading="lazy" />
               {s.name}
             </li>
           ))}
@@ -129,9 +137,28 @@ const caseHref = (slugKey: string) => (lang === 'en' ? `/cases/${slugKey}` : `/p
 
   <section class="wrap section" id="contact">
     <div class="contact">
-      <h2>{copy.contact.heading}</h2>
-      <p>{copy.contact.body}</p>
+      <div>
+        <h2>{copy.contact.heading}</h2>
+        <p>{copy.contact.body}</p>
+      </div>
       <a class="contact-mail" href={`mailto:${SITE.email}`}>{SITE.email}</a>
     </div>
   </section>
 </BaseLayout>
+
+<script>
+  const picks = [...document.querySelectorAll<HTMLButtonElement>('.pick')];
+  const panels = [...document.querySelectorAll<HTMLElement>('.panel')];
+  const wide = matchMedia('(min-width: 1200px)');
+  picks.forEach((pick, i) =>
+    pick.addEventListener('click', () => {
+      if (pick.classList.contains('on')) return;
+      picks.forEach((p, n) => {
+        p.classList.toggle('on', n === i);
+        p.setAttribute('aria-expanded', String(n === i));
+        panels[n].classList.toggle('on', n === i);
+      });
+      if (!wide.matches) pick.scrollIntoView({ block: 'start' });
+    })
+  );
+</script>

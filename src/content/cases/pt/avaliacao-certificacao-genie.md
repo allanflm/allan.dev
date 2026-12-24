@@ -8,6 +8,7 @@ summary: "Construí agentes Text-to-SQL no Databricks Genie, revisei 18 benchmar
 seoDescription: "Case real de construção, avaliação por benchmarks e portal de homologação de agentes Databricks Genie em Databricks Apps."
 stack: "Databricks Genie, Unity Catalog, SQL, Databricks Apps"
 role: "Data Engineer júnior (alocado em cliente)"
+demand: "Colocar agentes Genie no ar só depois de testados e aprovados"
 scene: "genie"
 sceneAlt: "Um computador e uma tabela tratada ligados ao mesmo motor: a pergunta e os dados chegam juntos ao agente."
 plainTitle: "Testando um agente de IA antes de liberar para a empresa"

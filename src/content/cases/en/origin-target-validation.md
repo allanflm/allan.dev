@@ -8,6 +8,7 @@ summary: "Built a config-driven 7-point validation framework comparing SAP raw t
 seoDescription: "Databricks data validation framework eliminating false delete positives with dynamic MAX(delta_col) cutoffs and uncovering real raw-to-replica delete bugs."
 stack: "Databricks, PySpark, SQL, Delta Lake, Python"
 role: "Junior Data Engineer (embedded)"
+demand: "Validate the SAP replica in Databricks against its source"
 scene: "validacao"
 sceneAlt: "Two tables connected to the same monitor, which compares one against the other."
 plainTitle: "Checking that nothing got lost in the copy"
