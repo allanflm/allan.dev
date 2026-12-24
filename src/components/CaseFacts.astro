@@ -27,12 +27,6 @@ const copy = UI[lang].projects;
       ) : (
         copy.codePrivate
       )}
-      {data.relatedUrl && (
-        <>
-          {' '}{copy.related}{' '}
-          <a href={data.relatedUrl} target="_blank" rel="noopener">{data.relatedLabel ?? data.relatedUrl}</a>
-        </>
-      )}
     </dd>
   </div>
 </dl>
