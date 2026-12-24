@@ -1,8 +1,8 @@
 import { defineConfig } from 'astro/config';
 
-// Na Vercel, este é o domínio de produção do projeto. Ao adicionar allanfm.dev lá
-// e publicar de novo, o site passa a usar o endereço novo sozinho.
-const dominio = process.env.VERCEL_PROJECT_PRODUCTION_URL ?? 'allan-dev-seven.vercel.app';
+// Endereço oficial do site. Ao comprar o allanfm.dev, troque aqui.
+// A cópia na Vercel também aponta para cá, para o Google mostrar um endereço só.
+const dominio = 'allanflm.github.io';
 
 export default defineConfig({
   site: `https://${dominio}`,
