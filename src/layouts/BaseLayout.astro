@@ -56,7 +56,8 @@ const homePrefix = copy.homeHref;
       <div class="wrap nav-bar">
         <a class="wordmark" href={copy.homeHref}>{SITE.name}</a>
         <nav class="nav-links" aria-label={copy.navLabel}>
-          <a href={`${homePrefix}#cases`}>{copy.nav.projects}</a>
+          <a href={`${homePrefix}#cases`}>{copy.nav.work}</a>
+          <a href={copy.personalHref} aria-current={canonicalPath === copy.personalHref ? 'page' : undefined}>{copy.nav.personal}</a>
           <a href={`${homePrefix}#about`}>{copy.nav.about}</a>
           <a href={`${homePrefix}#contact`}>{copy.nav.contact}</a>
         </nav>

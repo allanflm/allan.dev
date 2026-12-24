@@ -35,9 +35,6 @@ const cases = defineCollection({
     role: z.string(),
     repoUrl: z.string().url().optional(),
     repoLabel: z.string().optional(),
-    // Projeto pessoal público que mostra a mesma ideia
-    relatedUrl: z.string().url().optional(),
-    relatedLabel: z.string().optional(),
   }),
 });
 

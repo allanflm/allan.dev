@@ -1,0 +1,89 @@
+---
+import { Image } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE, UI, type Lang } from '../data/site';
+import { PERSONAL, type PersonalProject } from '../data/personal';
+import craqueview from '../assets/craqueview.png';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const copy = UI[lang];
+const t = copy.personal;
+const [first, ...rest] = PERSONAL;
+const url = (p: PersonalProject) => `${SITE.github}/${p.repo}`;
+// Texto pronto para colar em uma conversa com IA
+const context = (p: PersonalProject) => `${p.name}: ${p.text[lang]}\n${t.stack}: ${p.stack}\n${t.code}: ${url(p)}\n\n${t.ask}`;
+---
+<BaseLayout
+  lang={lang}
+  title={t.metaTitle}
+  description={t.metaDescription}
+  canonicalPath={copy.personalHref}
+  altHref={copy.altPersonalHref}
+>
+  <section class="wrap section">
+    <header class="section-head">
+      <h1>{t.heading}</h1>
+      <p>
+        {t.desc}{' '}
+        <a href={SITE.github} target="_blank" rel="noopener">{t.all}</a>
+      </p>
+    </header>
+
+    <div class="shelf">
+      <article class="feature">
+        <Image src={craqueview} alt={t.featureAlt} widths={[960, 1440, 1920]} sizes="(min-width: 1200px) 1500px, (min-width: 840px) 1000px, 940px" loading="eager" />
+        <div class="feature-copy">
+          <h2>{first.name}</h2>
+          <p>{first.text[lang]}</p>
+          <p class="repo-stack">{first.stack}</p>
+          <div class="ctl">
+            <a class="key main" href={url(first)} target="_blank" rel="noopener" aria-label={`${t.see}: ${first.name}`}>{t.see}</a>
+            <button class="key" type="button" data-copy={context(first)} aria-label={`${t.copy}: ${first.name}`}>{t.copy}</button>
+          </div>
+        </div>
+      </article>
+
+      {rest.map((p) => (
+        <article class="repo">
+          <div class="repo-scene">
+            <img class="pixel" src={`/img/pixel/cena-${p.image}.png`} alt="" width="328" loading="lazy" />
+          </div>
+          <div class="repo-copy">
+            <h2>
+              {p.name}
+              {p.building && <span class="building">{t.building}</span>}
+            </h2>
+            <p>{p.text[lang]}</p>
+            <p class="repo-stack">{p.stack}</p>
+            <div class="ctl">
+              <a class="key" href={url(p)} target="_blank" rel="noopener" aria-label={`${t.see}: ${p.name}`}>{t.see}</a>
+              <button class="key" type="button" data-copy={context(p)} aria-label={`${t.copy}: ${p.name}`}>{t.copy}</button>
+            </div>
+          </div>
+        </article>
+      ))}
+    </div>
+    <p class="copy-status" role="status" data-done={t.copied} data-fail={t.copyFail}></p>
+  </section>
+</BaseLayout>
+
+<script>
+  const status = document.querySelector<HTMLElement>('.copy-status')!;
+  let timer: ReturnType<typeof setTimeout>;
+  document.querySelectorAll<HTMLButtonElement>('[data-copy]').forEach((button) =>
+    button.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(button.dataset.copy!);
+        status.textContent = status.dataset.done!;
+      } catch {
+        status.textContent = status.dataset.fail!;
+      }
+      clearTimeout(timer);
+      timer = setTimeout(() => (status.textContent = ''), 4000);
+    })
+  );
+</script>

@@ -83,6 +83,11 @@ CENAS = {
     "replicacao": ([("pc", 0, 0), ("motor", 1, 0), ("tabela", 2, 0)], [(0, 1), (1, 2)]),
     "spot": ([("banco", 0, 0), ("vazia", 1, 0), ("banco", 0, 1), ("motor", 1, 1)], [(2, 3)]),
     "validacao": ([("tabela", 1, 0), ("tabela", 0, 1), ("monitor", 1, 1)], [(0, 2), (1, 2)]),
+    # Projetos pessoais: esquerda, frente e direita, nessa ordem
+    "cinestream": ([("banco", 0, 1), ("lakehouse", 1, 1), ("monitor", 1, 0)], [(0, 1), (1, 2)]),
+    "nexus": ([("antena", 0, 1), ("motor", 1, 1), ("lakehouse", 1, 0)], [(0, 1), (1, 2)]),
+    "rosetta": ([("pc", 0, 1), ("motor", 1, 1), ("tabela", 1, 0)], [(0, 1), (1, 2)]),
+    "mlflow": ([("ouro", 0, 1), ("motor", 1, 1), ("antena", 1, 0)], [(0, 1), (1, 2)]),
     "documentacao": ([("motor", 0, 0), ("monitor", 1, 0), ("monitor", 0, 1)], [(0, 1), (0, 2)]),
 }
 PECAS = ["pc", "banco", "motor", "monitor", "tabela", "ouro"]
